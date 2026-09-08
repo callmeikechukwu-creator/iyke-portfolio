@@ -1,0 +1,27 @@
+name: Supabase DB Keep-Alive
+
+on:
+  schedule:
+    # Every 3 days at 08:00 UTC — well under Supabase 7-day pause threshold
+    - cron: "0 8 */3 * *"
+  workflow_dispatch: # Allow manual trigger from GitHub Actions UI
+
+jobs:
+  ping:
+    name: Ping database keep-alive endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Ping keep-alive route
+        run: |
+          echo "Pinging database keep-alive..."
+          RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" \
+            --max-time 30 \
+            "${{ secrets.KEEPALIVE_URL }}/api/cron/keep-alive")
+          echo "Response status: $RESPONSE"
+          if [ "$RESPONSE" != "200" ]; then
+            echo "ERROR: Keep-alive ping failed with status $RESPONSE"
+            exit 1
+          fi
+          echo "Database keep-alive ping successful!"
