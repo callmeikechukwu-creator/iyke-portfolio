@@ -115,6 +115,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      className="loader-active"
       suppressHydrationWarning
     >
       <head>
@@ -129,7 +130,7 @@ export default function RootLayout({
         {/* Safari pinned tab */}
         <link rel="mask-icon" href="/icon.svg" color="#0e1628" />
       </head>
-      <body>
+      <body className="loader-active">
         {/* Google Analytics Tag Injection */}
         {gaId && (
           <>

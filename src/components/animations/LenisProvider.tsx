@@ -28,6 +28,11 @@ export default function LenisProvider({
       infinite: false,
     });
 
+    // If loader is active, pause smooth scroll immediately
+    if (document.documentElement.classList.contains("loader-active")) {
+      lenis.stop();
+    }
+
     // Expose lenis to GSAP ScrollTrigger via requestAnimationFrame
     function raf(time: number) {
       lenis.raf(time);

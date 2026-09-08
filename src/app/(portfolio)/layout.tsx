@@ -3,6 +3,7 @@ import Footer from "@/components/layout/Footer";
 import ContactBar from "@/components/ui/ContactBar";
 import LenisProvider from "@/components/animations/LenisProvider";
 import PageTransition from "@/components/animations/PageTransition";
+import PageLoader from "@/components/animations/PageLoader";
 
 export default function PortfolioLayout({
   children,
@@ -11,6 +12,9 @@ export default function PortfolioLayout({
 }>) {
   return (
     <LenisProvider>
+      {/* BrandKit Aperture Frame Sequence Loader */}
+      <PageLoader />
+
       {/* Fixed navbar — transparent → frosted glass on scroll */}
       <Navbar />
 

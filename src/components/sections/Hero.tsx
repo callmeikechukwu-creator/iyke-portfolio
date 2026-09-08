@@ -39,12 +39,13 @@ export default function Hero() {
   useEffect(() => {
     let line1Cleanup: (() => void) | null = null;
     let line2Cleanup: (() => void) | null = null;
+    let played = false;
 
-    const ctx = gsap.context(() => {
-      // Loader always plays on full page load — fixed 2.4s delay
-      const entranceDelay = 2.4;
+    const playEntrance = () => {
+      if (played) return;
+      played = true;
 
-      const tl = gsap.timeline({ delay: entranceDelay });
+      const tl = gsap.timeline();
 
       // ① Label slides up
       tl.fromTo(
@@ -88,7 +89,12 @@ export default function Hero() {
         { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
         "-=0.2"
       );
+    };
 
+    window.addEventListener("page-loader-done", playEntrance);
+    const safetyTimer = setTimeout(playEntrance, 5600);
+
+    const ctx = gsap.context(() => {
       // ── Parallax: name block drifts up at 0.3× scroll speed
       ScrollTrigger.create({
         trigger: sectionRef.current,
@@ -106,6 +112,8 @@ export default function Hero() {
     }, sectionRef);
 
     return () => {
+      window.removeEventListener("page-loader-done", playEntrance);
+      clearTimeout(safetyTimer);
       ctx.revert();
       if (line1Cleanup) {
         line1Cleanup();

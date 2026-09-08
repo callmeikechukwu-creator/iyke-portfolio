@@ -79,3 +79,12 @@
   font-display: swap;
 }
 
+/* --- Galgo Font for Counter % --- */
+@font-face {
+  font-family: 'Galgo';
+  src: url('/fonts/Galgo.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+

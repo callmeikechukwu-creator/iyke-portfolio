@@ -704,6 +704,38 @@
    8. SCROLLBAR
    ------------------------------------------------------------ */
 
+/* Completely suppress all scrollbars while page loader is active */
+html.loader-active,
+html.loader-active body {
+  overflow: hidden !important;
+  height: 100% !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html.loader-active::-webkit-scrollbar,
+html.loader-active body::-webkit-scrollbar,
+html.loader-active *::-webkit-scrollbar {
+  display: none !important;
+  width: 0px !important;
+  height: 0px !important;
+  background: transparent !important;
+}
+
+html.loader-active::-webkit-scrollbar-track,
+html.loader-active body::-webkit-scrollbar-track,
+html.loader-active *::-webkit-scrollbar-track {
+  background: transparent !important;
+  display: none !important;
+}
+
+html.loader-active::-webkit-scrollbar-thumb,
+html.loader-active body::-webkit-scrollbar-thumb,
+html.loader-active *::-webkit-scrollbar-thumb {
+  background: transparent !important;
+  display: none !important;
+}
+
 ::-webkit-scrollbar {
   width: 5px;
 }
