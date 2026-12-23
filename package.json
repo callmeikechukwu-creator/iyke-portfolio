@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:maintenance": "node scripts/test-maintenance.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",

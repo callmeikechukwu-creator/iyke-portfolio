@@ -1,0 +1,47 @@
+.art {
+  display: block;
+  width: min(100%, 620px);
+  height: auto;
+  overflow: visible;
+}
+
+.backSheet {
+  transform-origin: 50% 55%;
+  animation: sheet-arrive 900ms cubic-bezier(.2,.75,.2,1) both;
+}
+.redSheet {
+  transform-origin: 50% 55%;
+  animation: sheet-arrive 1050ms 90ms cubic-bezier(.2,.75,.2,1) both;
+}
+.frontSheet {
+  transform-origin: 50% 55%;
+  animation: sheet-arrive 1100ms 160ms cubic-bezier(.2,.75,.2,1) both;
+}
+.fold {
+  transform-origin: 50% 55%;
+  animation: fold-arrive 1000ms 220ms cubic-bezier(.2,.75,.2,1) both;
+}
+.annotation {
+  opacity: 0;
+  animation: annotate 700ms 800ms ease-out forwards;
+}
+
+@keyframes sheet-arrive {
+  from { opacity: 0; transform: translateY(24px) rotate(-2deg); }
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@keyframes fold-arrive {
+  from { opacity: 0; transform: translate(10px, 18px) rotate(2deg); }
+  to { opacity: 1; transform: translate(0, 0) rotate(0); }
+}
+@keyframes annotate {
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backSheet, .redSheet, .frontSheet, .fold, .annotation {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
