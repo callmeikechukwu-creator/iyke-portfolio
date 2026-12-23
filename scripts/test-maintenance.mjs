@@ -48,8 +48,10 @@ async function waitForServer(child) {
 
 async function withServer(env, run) {
   port += 1;
+  const childEnv = { ...process.env, ...env };
+  if (!Object.hasOwn(env, "SITE_MODE")) delete childEnv.SITE_MODE;
   const child = spawn("node_modules/.bin/next", ["start", "-p", String(port)], {
-    env: { ...process.env, ...env },
+    env: childEnv,
     stdio: "ignore",
   });
   try {
