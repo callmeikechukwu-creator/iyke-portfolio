@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import http from "node:http";
 
-const PORT = Number(process.env.MAINTENANCE_TEST_PORT ?? 3217);
+let port = Number(process.env.MAINTENANCE_TEST_PORT ?? 3217);
 let passed = 0;
 let failed = 0;
 
@@ -18,7 +18,7 @@ function check(name, condition, detail = "") {
 
 function request(path, method = "GET") {
   return new Promise((resolve, reject) => {
-    const req = http.request({ port: PORT, path, method }, (res) => {
+    const req = http.request({ port, path, method }, (res) => {
       const chunks = [];
       res.on("data", (chunk) => chunks.push(chunk));
       res.on("end", () => resolve({
@@ -47,7 +47,8 @@ async function waitForServer(child) {
 }
 
 async function withServer(env, run) {
-  const child = spawn("node_modules/.bin/next", ["start", "-p", String(PORT)], {
+  port += 1;
+  const child = spawn("node_modules/.bin/next", ["start", "-p", String(port)], {
     env: { ...process.env, ...env },
     stdio: "ignore",
   });
@@ -75,6 +76,9 @@ async function maintenanceChecks() {
   const head = await request("/", "HEAD");
   check("HEAD preserves 503", head.status === 503);
   check("HEAD has no body", head.body.length === 0);
+
+  const direct = await request("/maintenance");
+  check("internal maintenance route is not a public endpoint", direct.status === 404);
 
   for (const path of ["/api", "/api/contact", "/api/admin/login", "/api/cron/keep-alive"]) {
     const response = await request(path, "POST");

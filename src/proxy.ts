@@ -42,7 +42,8 @@ export function proxy(request: NextRequest) {
   const mode = getMode(process.env.SITE_MODE);
   const { pathname, search } = request.nextUrl;
 
-  if (mode === "live" && pathname === "/maintenance") {
+  // The internal render target must not become a second public entry point.
+  if (pathname === "/maintenance") {
     return new NextResponse(null, { status: 404, headers: RESPONSE_HEADERS });
   }
 
@@ -63,6 +64,8 @@ export function proxy(request: NextRequest) {
       }),
     );
   }
+
+  if (mode === "live") return NextResponse.next();
 
   if (mode === "moved") {
     const destination = getMoveDestination(request);
