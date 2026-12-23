@@ -83,7 +83,7 @@ await withServer({ SITE_MODE: "live" }, async () => {
     check(`live ${path}`, r.status === status && !r.body.includes("making some changes"), r.status);
   }
   const cdn = await request("/sample.jpg", { host: "cdn.localhost" });
-  console.log("info: live cdn.localhost ->", cdn.status, cdn.body.slice(0, 40));
+  check("live cdn host has no rewrite", cdn.status === 404, cdn.status);
 });
 
 console.log(`${pass} passed, ${fail} failed`);
