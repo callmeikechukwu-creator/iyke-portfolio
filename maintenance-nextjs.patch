@@ -1,0 +1,161 @@
+From c15d724fb16f96540d293ff03c456a39e3ee7243 Mon Sep 17 00:00:00 2001
+From: thecreativeiyke <155024464+thecreativeiyke@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 13:31:24 +0000
+Subject: [PATCH] feat: welcome screen with portrait frame and shorter intro
+
+---
+ 7 files changed
+
+diff --git a/src/components/maintenance/ContactSheet.tsx b/src/components/maintenance/ContactSheet.tsx
+index 32b6b08..3da4cfc 100644
+--- a/src/components/maintenance/ContactSheet.tsx
++++ b/src/components/maintenance/ContactSheet.tsx
+@@ -177,3 +177,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+             </button>
+-            <small>I usually reply within two days.</small>
++            <small>I’ll reply by email within two days.</small>
+           </form>
+diff --git a/src/components/maintenance/MaintenanceExperience.tsx b/src/components/maintenance/MaintenanceExperience.tsx
+index 45638cc..339e08d 100644
+--- a/src/components/maintenance/MaintenanceExperience.tsx
++++ b/src/components/maintenance/MaintenanceExperience.tsx
+@@ -2,3 +2,2 @@
+ 
+-import Image from "next/image";
+ import { useEffect, useRef, useState } from "react";
+@@ -6,6 +5,5 @@ import Aperture from "./Aperture";
+ import ContactSheet from "./ContactSheet";
++import Welcome from "./Welcome";
+ import styles from "./MaintenanceExperience.module.css";
+ 
+-const layer = (name: string) => `/illustrations/maintenance/${name}.png`;
+-
+ export default function MaintenanceExperience({ preview }: { preview: boolean }) {
+@@ -25,4 +23,4 @@ export default function MaintenanceExperience({ preview }: { preview: boolean })
+         setStage("land");
+-      }, calm ? 1200 : 4600),
+-      window.setTimeout(() => setStage("done"), calm ? 1250 : 6200),
++      }, calm ? 300 : 1400),
++      window.setTimeout(() => setStage("done"), calm ? 350 : 2400),
+     ];
+@@ -39,3 +37,3 @@ export default function MaintenanceExperience({ preview }: { preview: boolean })
+       {stage !== "done" && (
+-        <div className={`${styles.intro} ${stage === "land" ? styles.land : ""}`} role="status">
++        <div className={`${styles.intro} ${stage === "land" ? styles.land : ""}`} role="status" onClick={() => setStage("done")}>
+           <Aperture ref={large} />
+@@ -50,14 +48,3 @@ export default function MaintenanceExperience({ preview }: { preview: boolean })
+       </header>
+-      <main>
+-        <div className={styles.art} role="img" aria-label="A browser window with a warning triangle, wrench and gears">
+-          <Image className={styles.back} src={layer("backdrop")} alt="" width={630} height={430} priority unoptimized />
+-          <span className={styles.glow} />
+-          <Image className={styles.big} style={{ transformOrigin: "58.65% 33.14%" }} src={layer("gear-large")} alt="" width={630} height={430} priority unoptimized />
+-          <Image className={styles.small} style={{ transformOrigin: "86.35% 56.28%" }} src={layer("gear-small")} alt="" width={630} height={430} priority unoptimized />
+-          <Image className={styles.front} src={layer("front")} alt="" width={630} height={430} priority unoptimized />
+-        </div>
+-        <h1>A new chapter is taking shape.</h1>
+-        <p>This space is being rebuilt into a more considered home for my work, writing and projects. The next version is underway.</p>
+-        <button ref={trigger} type="button" className={styles.cta} onClick={() => setOpen(true)}>Get in touch</button>
+-      </main>
++      <Welcome button={trigger} onContact={() => setOpen(true)} />
+       {open && <ContactSheet preview={preview} onClose={closed} />}
+diff --git a/src/components/maintenance/Picker.tsx b/src/components/maintenance/Picker.tsx
+index 020e63c..11f2e92 100644
+--- a/src/components/maintenance/Picker.tsx
++++ b/src/components/maintenance/Picker.tsx
+@@ -25,3 +25,3 @@ export default function Picker({ title, options, selected, searchable, pinned, o
+       <div className={`${styles.top} ${scrolled ? styles.up : ""}`}>
+-        <h2>{searchable ? "Where are you?" : title}{searchable && <small>Pick your country code</small>}</h2>
++        <h2>{searchable ? "Country code" : title}</h2>
+         <button type="button" className={styles.shut} aria-label="Close" onClick={close}>
+diff --git a/src/components/maintenance/Portrait.module.css b/src/components/maintenance/Portrait.module.css
+new file mode 100644
+index 0000000..0e16b89
+--- /dev/null
++++ b/src/components/maintenance/Portrait.module.css
+@@ -0,0 +1,7 @@
++.wrap{position:relative;width:min(60vw,27dvh,300px);aspect-ratio:1;flex:none}
++.frame,.ring{position:absolute;inset:0;width:100%;height:100%}
++.frame{clip-path:url(#portrait-shape);background:linear-gradient(145deg,#d8e6ff,#eef3fc);display:grid;place-items:center}
++.frame img{width:100%;height:100%;object-fit:cover}
++.empty{width:46%;aspect-ratio:1}.empty svg{width:100%;height:100%}
++.ring{inset:-5%;width:110%;height:110%;fill:none;stroke:#a9c4f5;stroke-width:.006;animation:turn 40s linear infinite}
++@keyframes turn{to{rotate:360deg}}
+diff --git a/src/components/maintenance/Portrait.tsx b/src/components/maintenance/Portrait.tsx
+new file mode 100644
+index 0000000..ea00a68
+--- /dev/null
++++ b/src/components/maintenance/Portrait.tsx
+@@ -0,0 +1,26 @@
++import Aperture from "./Aperture";
++import s from "./Portrait.module.css";
++
++// Set NEXT_PUBLIC_PORTRAIT_URL to the photo's iyke-storage link.
++const photo = process.env.NEXT_PUBLIC_PORTRAIT_URL;
++
++// A soft twelve-lobed frame, in 0–1 units so it scales with the box.
++const shape = Array.from({ length: 144 }, (_, i) => {
++  const a = (i / 144) * Math.PI * 2;
++  const r = 0.47 + 0.028 * Math.cos(a * 12);
++  return `${i ? "L" : "M"}${(0.5 + r * Math.cos(a)).toFixed(4)} ${(0.5 + r * Math.sin(a)).toFixed(4)}`;
++}).join("") + "Z";
++
++export default function Portrait() {
++  return (
++    <div className={s.wrap}>
++      <svg width="0" height="0" aria-hidden="true">
++        <clipPath id="portrait-shape" clipPathUnits="objectBoundingBox"><path d={shape} /></clipPath>
++      </svg>
++      <svg className={s.ring} viewBox="-0.03 -0.03 1.06 1.06" aria-hidden="true"><path d={shape} /></svg>
++      <div className={s.frame}>
++        {photo ? <img src={photo} alt="Ikechukwu Alaeto" /> : <span className={s.empty} aria-hidden="true"><Aperture /></span>}
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/maintenance/Welcome.module.css b/src/components/maintenance/Welcome.module.css
+new file mode 100644
+index 0000000..137d927
+--- /dev/null
++++ b/src/components/maintenance/Welcome.module.css
+@@ -0,0 +1,8 @@
++.page.page{justify-content:center;gap:0;padding:20px 24px 32px}
++.page .hello{margin-top:18px;padding:6px 16px;border-radius:99px;background:#e3edff;color:#163d85;font-weight:600}
++.page h1{margin-top:14px;font-size:clamp(34px,7vw,60px)}
++.page p:not(.hello){margin-top:14px}
++.page .cta{margin-top:26px;min-height:54px;padding:0 36px;border:0;border-radius:99px;background:#1d4ea8;color:#fff;font:600 16px 'Studio Feixen Sans',system-ui,sans-serif;cursor:pointer;transition:border-radius .25s,transform .25s}
++.page .cta:hover{border-radius:18px}.page .cta:active{transform:scale(.96)}
++.page nav{display:flex;gap:8px;margin-top:14px}
++.page nav a{padding:10px 20px;border-radius:99px;background:#f0f3f9;color:#111b30;text-decoration:none;font-weight:600;font-size:14px}
+diff --git a/src/components/maintenance/Welcome.tsx b/src/components/maintenance/Welcome.tsx
+new file mode 100644
+index 0000000..36fb696
+--- /dev/null
++++ b/src/components/maintenance/Welcome.tsx
+@@ -0,0 +1,23 @@
++import type { Ref } from "react";
++import Portrait from "./Portrait";
++import s from "./Welcome.module.css";
++
++const links = [
++  { label: "GitHub", href: "https://github.com/thecreativeiyke" },
++  { label: "X", href: "https://x.com/AlaetoIkechukwu" },
++];
++
++export default function Welcome({ button, onContact }: { button: Ref<HTMLButtonElement>; onContact: () => void }) {
++  return (
++    <main className={s.page}>
++      <Portrait />
++      <p className={s.hello}>Hi, I’m Iyke.</p>
++      <h1>A new chapter is taking shape.</h1>
++      <p>I design and build websites and apps. This space is being rebuilt into a more considered home for my work, writing and projects.</p>
++      <button ref={button} type="button" className={s.cta} onClick={onContact}>Get in touch</button>
++      <nav aria-label="Find me elsewhere">
++        {links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
++      </nav>
++    </main>
++  );
++}
+-- 
+2.43.0
+
