@@ -10,7 +10,7 @@ export default function MaintenanceExperience({ preview }: { preview: boolean })
   const [stage, setStage] = useState<"intro" | "land" | "done">("intro");
   const [open, setOpen] = useState(false);
   const large = useRef<SVGSVGElement>(null);
-  const small = useRef<SVGSVGElement>(null);
+  const small = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -40,13 +40,7 @@ export default function MaintenanceExperience({ preview }: { preview: boolean })
           <p>Welcome. I’m glad you’re here.</p>
         </div>
       )}
-      <header className={styles.header}>
-        <div className={styles.brand} style={stage === "done" ? undefined : { visibility: "hidden" }}>
-          <Aperture ref={small} />
-          <span>Ikechukwu Alaeto</span>
-        </div>
-      </header>
-      <Welcome button={trigger} onContact={() => setOpen(true)} />
+      <Welcome mark={small} landed={stage === "done"} button={trigger} cta={styles.cta} onContact={() => setOpen(true)} />
       {open && <ContactSheet preview={preview} onClose={closed} />}
     </div>
   );
