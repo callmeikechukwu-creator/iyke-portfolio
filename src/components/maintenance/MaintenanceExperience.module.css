@@ -43,18 +43,23 @@ input:focus-visible,button:focus-visible{outline:2px solid #468ce1;outline-offse
 .num input:focus-visible,.msg textarea:focus-visible{outline:none;box-shadow:none}
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f8f9fc inset;-webkit-text-fill-color:#111b30}
 .divider{border:0;height:1px;background:#d5dbe6;margin:6px 4px}
-.sheet[data-s]{background:radial-gradient(120% 70% at 50% 28%,#1b2c4d 0%,#0b1121 70%);color:#fff}
-.sheet[data-s]::backdrop{background:#0b1121}
-.sheet[data-s] .body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom,0px))!important}
+.sheet[data-s]{background:#fff}
+.sheet[data-s] .body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px!important}
 .sheet[data-s] .done{width:100%;max-width:380px;gap:16px;margin:auto}
-.sheet[data-s] h2{color:#fff;font-size:28px;line-height:1.15}
-.sheet[data-s] .done p,.sheet[data-s] .done small{color:#b8c6de}
+.sheet[data-s] h2{font-size:28px;line-height:1.15}
 .sheet[data-s] .done p{margin-bottom:20px;font-size:16px;line-height:1.6}
-.sheet[data-s] .go{background:#fff;color:#0b1121}
-.sheet[data-s] .go.alt{background:transparent;color:#fff;border:1.5px solid #ffffff40}
-.sheet[data-s] .res{width:min(48vw,28vh,180px);height:auto;margin-bottom:16px}
-.sheet[data-s] .ap.big{margin:0 0 16px}
-.sheet[data-s] .tick{stroke:#0b1121}
+.sheet[data-s] :is(.res,.ap.big){box-sizing:content-box;width:min(36vw,24vh,148px);height:min(36vw,24vh,148px);margin:14px 0 30px;padding:28px;border-radius:50%;background:#eef3fc;box-shadow:0 0 0 14px #f7f9fe}
+.sheet[data-s] .s-no .res{background:#fcecea;box-shadow:0 0 0 14px #fef7f6}
+.sheet[data-s] :is(.ap.big,.res) circle{fill:#142850}
+.sheet[data-s] .tick{stroke:#fff}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(1),.s-ok g:nth-of-type(1) polygon){fill:#1c4aa8}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(2),.s-ok g:nth-of-type(2) polygon){fill:#2654b0}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(3),.s-ok g:nth-of-type(3) polygon){fill:#305fb8}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(4),.s-ok g:nth-of-type(4) polygon){fill:#3a6ac0}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(5),.s-ok g:nth-of-type(5) polygon){fill:#4575c8}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(6),.s-ok g:nth-of-type(6) polygon){fill:#4f80d0}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(7),.s-ok g:nth-of-type(7) polygon){fill:#598bd8}
+.sheet[data-s] .s-no g polygon{fill:#a8231c}
 }
 @keyframes blade{from{opacity:0;transform:rotate(-140deg) scale(1.7)}}
 @keyframes hub{from{transform:scale(0)}}
