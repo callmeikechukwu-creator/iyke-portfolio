@@ -31,7 +31,12 @@
 .wrench {
   transform-box: fill-box;
   transform-origin: 56% 48%;
-  animation: wrench-arrive 850ms 420ms cubic-bezier(.2,.72,.2,1) both, wrench-adjust 7s 1.4s ease-in-out infinite;
+  animation: wrench-arrive 850ms 420ms cubic-bezier(.2,.72,.2,1) both;
+}
+.wrenchMotion {
+  transform-box: fill-box;
+  transform-origin: 56% 48%;
+  animation: wrench-adjust 7s 1.4s ease-in-out infinite;
 }
 
 @keyframes gear-turn {
@@ -67,7 +72,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gearLarge, .gearSmall, .browser, .browserLines, .warning, .wrench {
+  .gearLarge, .gearSmall, .browser, .browserLines, .warning, .wrench, .wrenchMotion {
     animation: none;
     opacity: 1;
     transform: none;

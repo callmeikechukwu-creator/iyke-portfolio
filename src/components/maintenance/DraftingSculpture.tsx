@@ -78,9 +78,11 @@ export default function DraftingSculpture() {
       </g>
 
       <g className={styles.wrench} filter="url(#maintenance-shadow)">
+        <g className={styles.wrenchMotion}>
         <path d="M289 257c-8-25 4-50 26-60 17-8 37-4 50 9l-34 34 24 24 34-34c13 25 5 56-18 71-17 11-38 10-54-2l-82 82a20 20 0 0 1-28-28l82-82Z" fill="#C9C6C0" stroke="#625F5A" strokeWidth="8" strokeLinejoin="round" />
         <path d="m213 360 84-84" stroke="#FFFDF8" strokeWidth="8" strokeLinecap="round" opacity=".7" />
         <path d="m192 382 22-22" stroke="#8E8982" strokeWidth="5" strokeLinecap="round" />
+        </g>
       </g>
     </svg>
   );
