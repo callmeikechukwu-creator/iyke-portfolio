@@ -23,7 +23,7 @@ export default function Picker({ title, options, selected, searchable, pinned, o
   return (
     <dialog ref={dialog} className={`${styles.picker} ${searchable ? styles.tall : ""}`} aria-label={title} onClose={(e) => { e.stopPropagation(); onClose(); }} onCancel={(e) => e.stopPropagation()}>
       <div className={`${styles.top} ${scrolled ? styles.up : ""}`}>
-        <h2>{searchable ? "Where are you?" : title}{searchable && <small>Pick your country code</small>}</h2>
+        <h2>{searchable ? "Country code" : title}</h2>
         <button type="button" className={styles.shut} aria-label="Close" onClick={close}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
         </button>

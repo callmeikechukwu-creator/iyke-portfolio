@@ -1,0 +1,8 @@
+.page.page{justify-content:center;gap:0;padding:20px 24px 32px}
+.page .hello{margin-top:18px;padding:6px 16px;border-radius:99px;background:#e3edff;color:#163d85;font-weight:600}
+.page h1{margin-top:14px;font-size:clamp(34px,7vw,60px)}
+.page p:not(.hello){margin-top:14px}
+.page .cta{margin-top:26px;min-height:54px;padding:0 36px;border:0;border-radius:99px;background:#1d4ea8;color:#fff;font:600 16px 'Studio Feixen Sans',system-ui,sans-serif;cursor:pointer;transition:border-radius .25s,transform .25s}
+.page .cta:hover{border-radius:18px}.page .cta:active{transform:scale(.96)}
+.page nav{display:flex;gap:8px;margin-top:14px}
+.page nav a{padding:10px 20px;border-radius:99px;background:#f0f3f9;color:#111b30;text-decoration:none;font-weight:600;font-size:14px}

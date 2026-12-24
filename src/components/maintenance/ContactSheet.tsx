@@ -175,7 +175,7 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
             <button className={styles.go} disabled={!ready || status === "busy"} aria-busy={status === "busy" || undefined}>
               {status === "busy" ? (<><span className={styles.ap}><Aperture /></span>Sending…</>) : "Send message"}
             </button>
-            <small>I usually reply within two days.</small>
+            <small>I’ll reply by email within two days.</small>
           </form>
         )}
       </div>
