@@ -31,14 +31,14 @@ export default function MaintenanceExperience() {
   const [countryCode,setCountryCode]=useState<CountryCode>("US");
   const [countryOpen,setCountryOpen]=useState(false),[countrySearch,setCountrySearch]=useState("");
   const [reason,setReason]=useState(""),[reasonOpen,setReasonOpen]=useState(false),[other,setOther]=useState(""),[message,setMessage]=useState("");
-  const closeRef=useRef<HTMLButtonElement>(null),messageRef=useRef<HTMLTextAreaElement>(null);
+  const closeRef=useRef<HTMLButtonElement>(null),messageRef=useRef<HTMLTextAreaElement>(null),triggerRef=useRef<HTMLButtonElement>(null),touchStartY=useRef<number|null>(null);
   useEffect(()=>{const timer=window.setTimeout(()=>setIntroDone(true),4600);setCountryCode(browserCountry());return()=>window.clearTimeout(timer)},[]);
   useEffect(()=>{
     if(!open)return;
     const old=document.body.style.overflow;document.body.style.overflow="hidden";closeRef.current?.focus();
     const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);setCountryOpen(false);setReasonOpen(false);return;}if(event.key==="Tab"){const panel=document.querySelector<HTMLElement>('[aria-labelledby="contact-title"]');const items=panel?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');if(!items?.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}};
     window.addEventListener("keydown",key);
-    return()=>{document.body.style.overflow=old;window.removeEventListener("keydown",key)};
+    return()=>{document.body.style.overflow=old;window.removeEventListener("keydown",key);if(open)window.requestAnimationFrame(()=>triggerRef.current?.focus())};
   },[open]);
   useEffect(()=>{const field=messageRef.current;if(field){field.style.height="auto";field.style.height=Math.min(field.scrollHeight,200)+"px";}},[message,open]);
   const selected=countries.find(c=>c.code===countryCode)??countries[0];
@@ -62,12 +62,12 @@ export default function MaintenanceExperience() {
       <header className={styles.header}><a className={styles.brand} href="/" aria-label="Ikechukwu Alaeto"><Aperture/><span>Ikechukwu Alaeto</span></a></header>
       <section className={styles.content} aria-labelledby="maintenance-title">
         <div className={styles.artwork}><Image src="https://i.ibb.co/TBQ3zPPM/e764e1ea87ee4a1a70dd01681ce23a71.jpg" alt="A browser window, warning symbol, wrench and gears representing work in progress." width={584} height={396} priority unoptimized /></div>
-        <div className={styles.copy}><h1 id="maintenance-title">A new chapter is taking shape.</h1><p>This space is being rebuilt into a more considered home for my work, writing and projects. The next version is underway.</p><button className={styles.contactButton} onClick={()=>{reset();setOpen(true)}}>Get in touch <span>↗</span></button></div>
+        <div className={styles.copy}><h1 id="maintenance-title">A new chapter is taking shape.</h1><p>This space is being rebuilt into a more considered home for my work, writing and projects. The next version is underway.</p><button ref={triggerRef} className={styles.contactButton} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{reset();setOpen(true)}}>Get in touch <span>↗</span></button></div>
       </section>
     </div>
     {open&&<div className={styles.overlay} role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setOpen(false)}}>
       <section className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="contact-title">
-        <div className={styles.sheetHeader}><div><p className={styles.sheetEyebrow}>A NOTE, A QUESTION, AN IDEA</p><h2 id="contact-title">Get in touch.</h2></div><button ref={closeRef} className={styles.closeButton} onClick={()=>setOpen(false)}>Close</button></div>
+        <div className={styles.sheetHeader} onTouchStart={e=>{touchStartY.current=e.touches[0]?.clientY??null}} onTouchEnd={e=>{const start=touchStartY.current;touchStartY.current=null;if(start!==null&&e.changedTouches[0]&&e.changedTouches[0].clientY-start>110)setOpen(false)}}><div><p className={styles.sheetEyebrow}>A NOTE, A QUESTION, AN IDEA</p><h2 id="contact-title">Get in touch.</h2></div><button ref={closeRef} className={styles.closeButton} onClick={()=>setOpen(false)}>Close</button></div>
         {status==="unavailable"?<div className={styles.fullState} role="status" aria-live="polite"><Aperture large/><h3>The contact form isn’t connected yet.</h3><p>Your message has not been sent or stored. The contact service will be connected in the backend phase.</p><div className={styles.stateActions}><button className={styles.primaryButton} onClick={()=>setStatus("editing")}>Return to your message</button><button className={styles.secondaryButton} onClick={()=>setOpen(false)}>Close</button></div></div>:
         <form className={styles.form} onSubmit={submit} noValidate>
           <div className={styles.formGrid}>
