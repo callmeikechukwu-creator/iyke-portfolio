@@ -1,0 +1,42 @@
+From bde42a01c38ebe2dc26fd336c70798444029b985 Mon Sep 17 00:00:00 2001
+From: thecreativeiyke <155024464+thecreativeiyke@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 12:53:03 +0000
+Subject: [PATCH] fix: balance picker header and center clear button
+
+---
+ .../maintenance/MaintenanceExperience.module.css          | 3 +++
+ src/components/maintenance/Picker.tsx                     | 8 ++++++--
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/components/maintenance/MaintenanceExperience.module.css b/src/components/maintenance/MaintenanceExperience.module.css
+index f6c1b44..685350c 100644
+--- a/src/components/maintenance/MaintenanceExperience.module.css
++++ b/src/components/maintenance/MaintenanceExperience.module.css
+@@ -79 +79,4 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f8f9fc inset;-webkit-text-
+ @keyframes fade{0%,100%{opacity:1}50%{opacity:.2}}
++.field{position:relative}.field .x{top:50%;transform:translateY(-50%);padding:0}
++.top h2{margin:0;line-height:1.2;text-align:left}.top h2 small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#5b6579}
++.shut{flex:none;width:40px;height:40px;padding:0;margin-left:12px;border:0;border-radius:50%;background:#eaf2fd;display:grid;place-items:center;cursor:pointer}.shut svg{width:18px;height:18px}.shut path{stroke:#1d4ea8;stroke-width:1.8;stroke-linecap:round}
+diff --git a/src/components/maintenance/Picker.tsx b/src/components/maintenance/Picker.tsx
+index ccb2d6e..020e63c 100644
+--- a/src/components/maintenance/Picker.tsx
++++ b/src/components/maintenance/Picker.tsx
+@@ -25,4 +25,6 @@ export default function Picker({ title, options, selected, searchable, pinned, o
+       <div className={`${styles.top} ${scrolled ? styles.up : ""}`}>
+-        <h2>{title}</h2>
+-        <button type="button" className={styles.close} onClick={close}>Close</button>
++        <h2>{searchable ? "Where are you?" : title}{searchable && <small>Pick your country code</small>}</h2>
++        <button type="button" className={styles.shut} aria-label="Close" onClick={close}>
++          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
++        </button>
+       </div>
+@@ -31,2 +33,3 @@ export default function Picker({ title, options, selected, searchable, pinned, o
+           <div className={styles.find}>
++            <div className={styles.field}>
+             <input name="country-search" autoComplete="off" className={styles.search} type="text" inputMode="search" autoFocus value={query} placeholder="Search countries" aria-label="Search countries" onChange={(e) => setQuery(e.target.value)} />
+@@ -37,2 +40,3 @@ export default function Picker({ title, options, selected, searchable, pinned, o
+             )}
++            </div>
+           </div>
+-- 
+2.43.0
