@@ -5,7 +5,7 @@ function getMode(value:string|undefined):SiteMode{return value==="live"||value==
 function getMoveDestination(request:NextRequest):URL|null{try{const destination=new URL(process.env.SITE_MOVED_URL??"");if(destination.protocol!=="https:"||destination.username||destination.password||destination.origin===request.nextUrl.origin)return null;return destination}catch{return null}}
 function respond(request:NextRequest,status:number,contentType:string,body:string){return new NextResponse(request.method==="HEAD"?null:body,{status,headers:{...RESPONSE_HEADERS,"Content-Type":contentType+"; charset=utf-8"}})}
 export function proxy(request:NextRequest){const mode=getMode(process.env.SITE_MODE);const{pathname,search}=request.nextUrl;
-if(mode==="live"&&pathname==="/maintenance")return new NextResponse(null,{status:404,headers:RESPONSE_HEADERS});
+if(pathname==="/maintenance")return new NextResponse(null,{status:404,headers:RESPONSE_HEADERS});
 if(pathname==="/robots.txt"){if(mode==="live")return NextResponse.next();return respond(request,200,"text/plain","User-agent: *\nAllow: /\n")}
 if(mode==="live")return NextResponse.next();
 const isApi=pathname==="/api"||pathname.startsWith("/api/");if(isApi)return respond(request,503,"application/json",JSON.stringify({error:"service_unavailable",message:"This website is temporarily offline."}));
