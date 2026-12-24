@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "react";
 import * as flags from "country-flag-icons/string/3x2";
 import { getCountryCallingCode, type CountryCode } from "libphonenumber-js/max";
-import { BLADES, bladeStyle } from "./Aperture";
+import Aperture, { BLADES, bladeStyle } from "./Aperture";
 import Picker from "./Picker";
 import { countries, isCompletePhone, placeholderFor, readPhone } from "./phone";
 import styles from "./MaintenanceExperience.module.css";
@@ -17,6 +17,18 @@ const reasons = [
 ];
 const LIMIT = 5000;
 
+function Result({ ok = false }: { ok?: boolean }) {
+  return (
+    <svg className={styles.res} viewBox="0 0 512 512" aria-hidden="true">
+      {BLADES.map(([points, fill], i) => (
+        <g key={points} style={bladeStyle(i)}><polygon points={points} fill={ok ? fill : "#f0594e"} opacity={ok ? 1 : 0.5 + i * 0.08} /></g>
+      ))}
+      <circle cx="256" cy="256" r="112" fill="#fff" />
+      <path className={styles.tick} d={ok ? "M205 260l36 36 70-76" : "M256 205v64m0 38v1"} />
+    </svg>
+  );
+}
+
 function Flag({ code }: { code: CountryCode }) {
   const svg = (flags as Record<string, string>)[code] ?? "";
   // Trusted markup from the country-flag-icons package.
@@ -24,21 +36,16 @@ function Flag({ code }: { code: CountryCode }) {
 }
 const countryOptions = countries.map((c) => ({ id: c.code, label: c.name, hint: c.dial, icon: <Flag code={c.code} /> }));
 
-function localCountry(): CountryCode {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const region = zone === "Africa/Lagos" ? "NG" : new Intl.Locale(navigator.language).region;
-  return countries.find((c) => c.code === region)?.code ?? "NG";
-}
-
-export default function ContactSheet({ onClose }: { onClose: () => void }) {
+export default function ContactSheet({ preview, onClose }: { preview: boolean; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const message = useRef<HTMLTextAreaElement>(null);
   const dragStart = useRef<number | null>(null);
   const [fields, setFields] = useState({ name: "", email: "", other: "", message: "" });
-  const [phone, setPhone] = useState(() => ({ country: localCountry(), value: "" }));
+  const [phone, setPhone] = useState(() => ({ country: "NG" as CountryCode, value: "" }));
   const [reason, setReason] = useState("");
   const [picker, setPicker] = useState<"country" | "reason" | null>(null);
-  const [unsent, setUnsent] = useState(false);
+  const [status, setStatus] = useState<"edit" | "busy" | "send" | "ok" | "no">("edit");
+  const timers = useRef<number[]>([]);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -61,7 +68,9 @@ export default function ContactSheet({ onClose }: { onClose: () => void }) {
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
-  }, [fields.message]);
+  }, [fields.message, status]);
+
+  useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
   const set = (key: keyof typeof fields) => (e: { target: { value: string } }) => setFields((f) => ({ ...f, [key]: e.target.value }));
   const ready =
@@ -69,11 +78,27 @@ export default function ContactSheet({ onClose }: { onClose: () => void }) {
     fields.message.trim() !== "" && (reason !== "other" || fields.other.trim() !== "");
   const close = () => dialog.current?.close();
 
-  // No backend is connected yet, so nothing is sent or stored.
+  // No backend is connected, so nothing leaves the browser. The outcome is "not sent",
+  // except on previews opened with ?demo=success, which show the success design.
+  const send = () => {
+    const success = preview && new URLSearchParams(window.location.search).get("demo") === "success";
+    setStatus("busy");
+    timers.current = [
+      window.setTimeout(() => setStatus("send"), 700),
+      window.setTimeout(() => {
+        setStatus(success ? "ok" : "no");
+        if (!success) return;
+        setFields({ name: "", email: "", other: "", message: "" });
+        setPhone({ country: "NG", value: "" });
+        setReason("");
+      }, 3200),
+    ];
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (ready) setUnsent(true);
+    if (ready && status === "edit") send();
   };
+  const full = status === "send" || status === "ok" || status === "no";
   const drag = (e: PointerEvent<HTMLDivElement>) => {
     if (dragStart.current !== null && dialog.current) dialog.current.style.translate = `0 ${Math.max(0, e.clientY - dragStart.current)}px`;
   };
@@ -84,7 +109,7 @@ export default function ContactSheet({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <dialog ref={dialog} className={styles.sheet} data-s={unsent ? "no" : undefined} aria-label="Get in touch" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <dialog ref={dialog} className={styles.sheet} data-s={full ? status : undefined} onCancel={(e) => { if (status === "send") e.preventDefault(); }} aria-label="Get in touch" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={styles.grab} />
       <div className={`${styles.top} ${scrolled ? styles.up : ""}`} onPointerMove={drag} onPointerUp={drop} onPointerDown={(e) => {
         if ((e.target as HTMLElement).tagName === "BUTTON") return;
@@ -95,23 +120,31 @@ export default function ContactSheet({ onClose }: { onClose: () => void }) {
         <button type="button" className={styles.close} onClick={close}>Close</button>
       </div>
       <div className={styles.body} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
-        {unsent ? (
+        {status === "send" ? (
+          <section className={`${styles.done} ${styles["s-send"]}`} role="status">
+            <span className={`${styles.ap} ${styles.big}`}><Aperture /></span>
+            <h2>Sending your message…</h2>
+          </section>
+        ) : status === "ok" ? (
+          <section className={`${styles.done} ${styles["s-ok"]}`} role="status">
+            <Result ok />
+            <h2>Message received.</h2>
+            <p>Thank you for writing. I’ll get back to you by email.</p>
+            <small>Preview only: nothing was sent.</small>
+            <button type="button" className={styles.go} autoFocus onClick={close}>Close</button>
+          </section>
+        ) : status === "no" ? (
           <section className={`${styles.done} ${styles["s-no"]}`} role="alert">
-            <svg className={`${styles.res} ${styles.no}`} viewBox="0 0 512 512" aria-hidden="true">
-              {BLADES.map(([points], i) => (
-                <g key={points} style={bladeStyle(i)}><polygon points={points} fill="#e3483d" opacity={0.45 + i * 0.09} /></g>
-              ))}
-              <circle cx="256" cy="256" r="112" fill="#0b1121" />
-              <path className={styles.tick} d="M256 205v64m0 38v1" />
-            </svg>
-            <h2>Messaging isn’t connected yet.</h2>
-            <p>Your message was not sent or saved. It stays here only while this window is open.</p>
-            <button type="button" className={styles.go} autoFocus onClick={() => setUnsent(false)}>Go back</button>
+            <Result />
+            <h2>That didn’t send.</h2>
+            <p>Messaging isn’t connected yet, so nothing was sent. Your message is still here.</p>
+            <button type="button" className={styles.go} autoFocus onClick={send}>Try again</button>
+            <button type="button" className={`${styles.go} ${styles.alt}`} onClick={() => setStatus("edit")}>Edit message</button>
           </section>
         ) : (
           <form onSubmit={submit}>
-            <label>Your name<input required autoComplete="name" placeholder="Ada Okafor" value={fields.name} onChange={set("name")} /></label>
-            <label>Email<input type="email" required autoComplete="email" placeholder="ada@example.com" value={fields.email} onChange={set("email")} /></label>
+            <label>Your name<input id="contact-name" name="name" type="text" required autoComplete="name" autoCapitalize="words" placeholder="Ada Okafor" value={fields.name} onChange={set("name")} /></label>
+            <label>Email<input id="contact-email" name="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ada@example.com" value={fields.email} onChange={set("email")} /></label>
             <div className={styles.f}>
               <span>Phone number</span>
               <div className={styles.tel}>
@@ -120,7 +153,7 @@ export default function ContactSheet({ onClose }: { onClose: () => void }) {
                 </button>
                 <div className={styles.num}>
                   <em>+{getCountryCallingCode(phone.country)}</em>
-                  <input type="tel" required autoComplete="tel" aria-label="Phone number" placeholder={placeholderFor(phone.country)} value={phone.value} onChange={(e) => setPhone(readPhone(e.target.value, phone.country))} />
+                  <input id="contact-phone" name="tel" type="tel" inputMode="tel" required autoComplete="tel" aria-label="Phone number" placeholder={placeholderFor(phone.country)} value={phone.value} onChange={(e) => setPhone(readPhone(e.target.value, phone.country))} />
                 </div>
               </div>
             </div>
@@ -131,21 +164,23 @@ export default function ContactSheet({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             <div className={`${styles.other} ${reason === "other" ? styles.on : ""}`}>
-              <div><label>What’s on your mind?<input placeholder="A few words is enough" value={fields.other} onChange={set("other")} /></label></div>
+              <div><label>What’s on your mind?<input name="topic-detail" autoComplete="off" placeholder="A few words is enough" value={fields.other} onChange={set("other")} /></label></div>
             </div>
             <label>Your message
               <span className={styles.msg}>
-                <textarea ref={message} rows={3} required maxLength={LIMIT} placeholder="Tell me what you have in mind…" value={fields.message} onChange={set("message")} />
+                <textarea ref={message} name="message" autoComplete="off" rows={3} required maxLength={LIMIT} placeholder="Tell me what you have in mind…" value={fields.message} onChange={set("message")} />
                 <em className={styles.count}>{fields.message.length} / {LIMIT}</em>
               </span>
             </label>
-            <button className={styles.go} disabled={!ready}>Send message</button>
+            <button className={styles.go} disabled={!ready || status === "busy"} aria-busy={status === "busy" || undefined}>
+              {status === "busy" ? (<><span className={styles.ap}><Aperture /></span>Sending…</>) : "Send message"}
+            </button>
             <small>I usually reply within two days.</small>
           </form>
         )}
       </div>
       {picker === "country" && (
-        <Picker title="Choose your country" searchable options={countryOptions} selected={phone.country} onPick={(id) => setPhone({ country: id as CountryCode, value: "" })} onClose={() => setPicker(null)} />
+        <Picker title="Choose your country" searchable pinned="NG" options={countryOptions} selected={phone.country} onPick={(id) => setPhone({ country: id as CountryCode, value: "" })} onClose={() => setPicker(null)} />
       )}
       {picker === "reason" && <Picker title="What brings you here?" options={reasons} selected={reason} onPick={setReason} onClose={() => setPicker(null)} />}
     </dialog>

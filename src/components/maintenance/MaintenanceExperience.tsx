@@ -8,7 +8,7 @@ import styles from "./MaintenanceExperience.module.css";
 
 const layer = (name: string) => `/illustrations/maintenance/${name}.png`;
 
-export default function MaintenanceExperience() {
+export default function MaintenanceExperience({ preview }: { preview: boolean }) {
   const [stage, setStage] = useState<"intro" | "land" | "done">("intro");
   const [open, setOpen] = useState(false);
   const large = useRef<SVGSVGElement>(null);
@@ -60,7 +60,7 @@ export default function MaintenanceExperience() {
         <p>This space is being rebuilt into a more considered home for my work, writing and projects. The next version is underway.</p>
         <button ref={trigger} type="button" className={styles.cta} onClick={() => setOpen(true)}>Get in touch</button>
       </main>
-      {open && <ContactSheet onClose={closed} />}
+      {open && <ContactSheet preview={preview} onClose={closed} />}
     </div>
   );
 }
