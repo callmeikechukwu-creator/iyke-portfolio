@@ -2,7 +2,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { AsYouType, getCountryCallingCode, getCountries, isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
+import { AsYouType, getCountryCallingCode, getCountries, getExampleNumber, isValidPhoneNumber, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
+import examples from "libphonenumber-js/examples.mobile.json";
 import styles from "./MaintenanceExperience.module.css";
 
 type Country = { code: CountryCode; name: string; dial: string; flag: string };
@@ -42,17 +43,32 @@ export default function MaintenanceExperience() {
   },[open]);
   useEffect(()=>{const field=messageRef.current;if(field){field.style.height="auto";field.style.height=Math.min(field.scrollHeight,200)+"px";}},[message,open]);
   const selected=countries.find(c=>c.code===countryCode)??countries[0];
+  const exampleNumber=getExampleNumber(countryCode,examples);
+  const phonePlaceholder=exampleNumber?.formatInternational().replace(/^\\+\\d+\\s*/,"")??"Phone number";
   const filtered=useMemo(()=>{const q=countrySearch.trim().toLocaleLowerCase();return q?countries.filter(c=>(c.name+" "+c.code+" "+c.dial).toLocaleLowerCase().includes(q)):countries},[countrySearch]);
   const phoneValid=useMemo(()=>{if(!phone.trim())return false;const parsed=parsePhoneNumberFromString(phone,countryCode);return !!parsed&&parsed.isValid()&&isValidPhoneNumber(phone,countryCode)},[phone,countryCode]);
   const valid=name.trim().length>1&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())&&phoneValid&&!!reason&&(reason!=="Something else"||other.trim().length>1)&&message.trim().length>0;
   const reset=useCallback(()=>{setStatus("editing");setName("");setEmail("");setPhone("");setReason("");setOther("");setMessage("");setCountryOpen(false);setReasonOpen(false)},[]);
   function updatePhone(value:string){
-    if(value.trimStart().startsWith("+")){
-      const formatted=new AsYouType().input(value.trimStart()),parsed=parsePhoneNumberFromString(formatted);
-      if(parsed?.country&&countries.some(c=>c.code===parsed.country))setCountryCode(parsed.country);
-      setPhone(formatted);return;
+    const trimmed=value.trimStart();
+    if(trimmed.startsWith("+")){
+      const parsed=parsePhoneNumberFromString(trimmed);
+      if(parsed?.country&&countries.some(c=>c.code===parsed.country)){
+        setCountryCode(parsed.country);
+        setPhone(new AsYouType(parsed.country).input(parsed.nationalNumber));
+        return;
+      }
+      setPhone(trimmed);
+      return;
     }
-    setPhone(new AsYouType(countryCode).input(value));
+    const formatted=new AsYouType(countryCode).input(value);
+    const sample=getExampleNumber(countryCode,examples);
+    const sampleNational=sample?.formatNational().replace(/\D/g,"")??"";
+    const sampleNumber=sample?.nationalNumber??"";
+    const prefix=sampleNational.endsWith(sampleNumber)?sampleNational.slice(0,sampleNational.length-sampleNumber.length):"";
+    const digits=formatted.replace(/\D/g,"");
+    const withoutPrefix=prefix&&digits.startsWith(prefix)?digits.slice(prefix.length):digits;
+    setPhone(new AsYouType(countryCode).input(withoutPrefix));
   }
   function chooseCountry(country:Country){setCountryCode(country.code);setPhone("");setCountryOpen(false);setCountrySearch("")}
   function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(valid)setStatus("unavailable")}
@@ -79,7 +95,7 @@ export default function MaintenanceExperience() {
               <button type="button" className={styles.countryButton} onClick={()=>{setCountryOpen(v=>!v);setCountrySearch("")}} aria-expanded={countryOpen} aria-haspopup="listbox" aria-label={"Country code: "+selected.name+" "+selected.dial}><span aria-hidden="true">{selected.flag}</span><span>{selected.dial}</span><span aria-hidden="true">⌄</span></button>
               {countryOpen&&<div className={styles.countryMenu}><input autoFocus value={countrySearch} onChange={e=>setCountrySearch(e.target.value)} placeholder="Search countries or calling codes" aria-label="Search countries or calling codes"/><div className={styles.countryOptions} role="listbox" aria-label="Countries">{filtered.length?filtered.map(c=><button type="button" role="option" aria-selected={c.code===countryCode} key={c.code} onClick={()=>chooseCountry(c)}><span aria-hidden="true">{c.flag}</span><span>{c.name}</span><small>{c.dial}</small></button>):<p>No countries found.</p>}</div></div>}
             </div>
-            <input className={styles.phoneInput} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>updatePhone(e.target.value)} placeholder="Phone number" aria-labelledby="phone-label" aria-invalid={!!phone&&!phoneValid} required/>
+            <input className={styles.phoneInput} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>updatePhone(e.target.value)} placeholder={phonePlaceholder} aria-labelledby="phone-label" aria-invalid={!!phone&&!phoneValid} required/>
           </div>{!!phone&&<small className={styles.phoneFeedback} aria-live="polite">{phoneValid?"Valid phone number":"Enter a valid number for the selected country."}</small>}</div>
           <div className={styles.field}><span>What brings you here?</span><div className={styles.reasonWrap}><button type="button" className={styles.reasonButton} onClick={()=>setReasonOpen(v=>!v)} aria-expanded={reasonOpen}><span className={reason?styles.selectedReason:styles.placeholder}>{reason||"Choose what fits best"}</span><span aria-hidden="true">⌄</span></button>{reasonOpen&&<div className={styles.reasonMenu}>{reasons.map(r=><button type="button" key={r} onClick={()=>{setReason(r);setReasonOpen(false)}}>{r}<span>{reason===r?"✓":""}</span></button>)}</div>}</div></div>
           {reason==="Something else"&&<label className={styles.field}><span>Tell me a little more</span><input value={other} onChange={e=>setOther(e.target.value)} placeholder="A few words are enough" required maxLength={160}/></label>}
