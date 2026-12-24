@@ -21,7 +21,7 @@ function browserCountry(): CountryCode {
   return "US";
 }
 function Aperture({large=false}:{large?:boolean}) {
-  return <span className={large?styles.aperture:styles.apertureSmall}><Image src="/brand/icons/master/icon_transparent_color.svg" alt="" fill priority /></span>;
+  return <span className={large?styles.aperture:styles.apertureSmall}><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><polygon points="332.60,256.00 474.59,310.50 398.13,421.99 320.47,336.84" fill="#468ce1"/><polygon points="303.76,315.88 349.68,460.88 214.84,470.61 232.99,356.81" fill="#5797e4"/><polygon points="238.96,330.67 154.23,456.98 62.55,357.63 162.84,300.87" fill="#68a2e8"/><polygon points="186.99,289.23 35.41,301.74 55.93,168.12 162.84,211.13" fill="#79aeeb"/><polygon points="186.99,222.77 82.71,112.06 199.97,44.78 232.99,155.19" fill="#8ab9ef"/><polygon points="238.96,181.33 260.49,30.76 386.20,80.50 320.47,175.16" fill="#9bc5f2"/><polygon points="303.76,196.12 434.90,119.08 474.39,248.37 359.40,256.00" fill="#acd0f6"/><circle cx="256" cy="256" r="47.49" fill="#e6f0fc"/></svg></span>;
 }
 
 export default function MaintenanceExperience() {
@@ -56,7 +56,7 @@ export default function MaintenanceExperience() {
   function chooseCountry(country:Country){setCountryCode(country.code);setPhone("");setCountryOpen(false);setCountrySearch("")}
   function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(valid)setStatus("unavailable")}
   return <>
-    <div className={styles.intro} data-complete={introDone}><div className={styles.introContent}><div className={styles.introMark}><Image src="/brand/animations/iyke_visuals_logo_reveal.gif" alt="" fill priority unoptimized /></div><p>Welcome. I’m glad you’re here.</p></div></div>
+    <div className={styles.intro} data-complete={introDone}><div className={styles.introContent}><div className={styles.introMark} aria-hidden="true"><svg viewBox="0 0 512 512" aria-hidden="true" focusable="false"><polygon points="332.60,256.00 474.59,310.50 398.13,421.99 320.47,336.84" fill="#468ce1"/><polygon points="303.76,315.88 349.68,460.88 214.84,470.61 232.99,356.81" fill="#5797e4"/><polygon points="238.96,330.67 154.23,456.98 62.55,357.63 162.84,300.87" fill="#68a2e8"/><polygon points="186.99,289.23 35.41,301.74 55.93,168.12 162.84,211.13" fill="#79aeeb"/><polygon points="186.99,222.77 82.71,112.06 199.97,44.78 232.99,155.19" fill="#8ab9ef"/><polygon points="238.96,181.33 260.49,30.76 386.20,80.50 320.47,175.16" fill="#9bc5f2"/><polygon points="303.76,196.12 434.90,119.08 474.39,248.37 359.40,256.00" fill="#acd0f6"/><circle cx="256" cy="256" r="47.49" fill="#e6f0fc"/></svg></div><p>Welcome. I’m glad you’re here.</p></div></div>
     <div className={styles.page} data-ready={introDone}>
       <header className={styles.header}><a className={styles.brand} href="/" aria-label="Ikechukwu Alaeto"><Aperture/><span>Ikechukwu Alaeto</span></a></header>
       <section className={styles.content} aria-labelledby="maintenance-title">
