@@ -23,18 +23,22 @@ export default function Picker({ title, options, selected, searchable, pinned, o
   return (
     <dialog ref={dialog} className={`${styles.picker} ${searchable ? styles.tall : ""}`} aria-label={title} onClose={(e) => { e.stopPropagation(); onClose(); }} onCancel={(e) => e.stopPropagation()}>
       <div className={`${styles.top} ${scrolled ? styles.up : ""}`}>
-        <h2>{title}</h2>
-        <button type="button" className={styles.close} onClick={close}>Close</button>
+        <h2>{searchable ? "Where are you?" : title}{searchable && <small>Pick your country code</small>}</h2>
+        <button type="button" className={styles.shut} aria-label="Close" onClick={close}>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+        </button>
       </div>
       <div className={styles.body} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
         {searchable && (
           <div className={styles.find}>
+            <div className={styles.field}>
             <input name="country-search" autoComplete="off" className={styles.search} type="text" inputMode="search" autoFocus value={query} placeholder="Search countries" aria-label="Search countries" onChange={(e) => setQuery(e.target.value)} />
             {query && (
               <button type="button" className={styles.x} aria-label="Clear search" onClick={() => setQuery("")}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5l6 6M11 5l-6 6" /></svg>
               </button>
             )}
+            </div>
           </div>
         )}
         {hits.length === 0 && (
