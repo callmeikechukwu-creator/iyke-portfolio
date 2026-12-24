@@ -31,15 +31,16 @@ export default function MaintenanceExperience() {
   const [countryCode,setCountryCode]=useState<CountryCode>("US");
   const [countryOpen,setCountryOpen]=useState(false),[countrySearch,setCountrySearch]=useState("");
   const [reason,setReason]=useState(""),[reasonOpen,setReasonOpen]=useState(false),[other,setOther]=useState(""),[message,setMessage]=useState("");
-  const closeRef=useRef<HTMLButtonElement>(null);
+  const closeRef=useRef<HTMLButtonElement>(null),messageRef=useRef<HTMLTextAreaElement>(null);
   useEffect(()=>{const timer=window.setTimeout(()=>setIntroDone(true),4600);setCountryCode(browserCountry());return()=>window.clearTimeout(timer)},[]);
   useEffect(()=>{
     if(!open)return;
     const old=document.body.style.overflow;document.body.style.overflow="hidden";closeRef.current?.focus();
-    const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);setCountryOpen(false);setReasonOpen(false)}};
+    const key=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);setCountryOpen(false);setReasonOpen(false);return;}if(event.key==="Tab"){const panel=document.querySelector<HTMLElement>('[aria-labelledby="contact-title"]');const items=panel?.querySelectorAll<HTMLElement>('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');if(!items?.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}};
     window.addEventListener("keydown",key);
     return()=>{document.body.style.overflow=old;window.removeEventListener("keydown",key)};
   },[open]);
+  useEffect(()=>{const field=messageRef.current;if(field){field.style.height="auto";field.style.height=Math.min(field.scrollHeight,200)+"px";}},[message,open]);
   const selected=countries.find(c=>c.code===countryCode)??countries[0];
   const filtered=useMemo(()=>{const q=countrySearch.trim().toLocaleLowerCase();return q?countries.filter(c=>(c.name+" "+c.code+" "+c.dial).toLocaleLowerCase().includes(q)):countries},[countrySearch]);
   const phoneValid=useMemo(()=>{if(!phone.trim())return false;const parsed=parsePhoneNumberFromString(phone,countryCode);return !!parsed&&parsed.isValid()&&isValidPhoneNumber(phone,countryCode)},[phone,countryCode]);
@@ -82,8 +83,8 @@ export default function MaintenanceExperience() {
           </div>{!!phone&&<small className={styles.phoneFeedback} aria-live="polite">{phoneValid?"Valid phone number":"Enter a valid number for the selected country."}</small>}</div>
           <div className={styles.field}><span>What brings you here?</span><div className={styles.reasonWrap}><button type="button" className={styles.reasonButton} onClick={()=>setReasonOpen(v=>!v)} aria-expanded={reasonOpen}><span className={reason?styles.selectedReason:styles.placeholder}>{reason||"Choose what fits best"}</span><span aria-hidden="true">⌄</span></button>{reasonOpen&&<div className={styles.reasonMenu}>{reasons.map(r=><button type="button" key={r} onClick={()=>{setReason(r);setReasonOpen(false)}}>{r}<span>{reason===r?"✓":""}</span></button>)}</div>}</div></div>
           {reason==="Something else"&&<label className={styles.field}><span>Tell me a little more</span><input value={other} onChange={e=>setOther(e.target.value)} placeholder="A few words are enough" required maxLength={160}/></label>}
-          <label className={styles.field}><span>Your message</span><textarea value={message} onChange={e=>setMessage(e.target.value.slice(0,5000))} placeholder="Write your message here…" rows={4} required/><small className={styles.counter}>{message.length.toLocaleString()} / 5,000</small></label>
-          <div className={styles.formFooter}><p>Your details are only used to respond to this message.</p><button className={styles.primaryButton} type="submit" disabled={!valid}>Send message <span>↗</span></button></div>
+          <label className={styles.field}><span>Your message</span><textarea ref={messageRef} value={message} onChange={e=>setMessage(e.target.value.slice(0,5000))} placeholder="Write your message here…" rows={4} maxLength={5000} required/><small className={styles.counter}>{message.length.toLocaleString()} / 5,000</small></label>
+          <div className={styles.formFooter}><p>This form is not connected yet. Messages are not transmitted or stored.</p><button className={styles.primaryButton} type="submit" disabled={!valid}>Send message <span>↗</span></button></div>
         </form>}
       </section>
     </div>}
