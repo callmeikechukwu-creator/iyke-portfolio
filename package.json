@@ -7,7 +7,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test:maintenance": "node scripts/test-maintenance.mjs"
+    "test:maintenance": "node scripts/test-maintenance.mjs",
+    "test:phone": "node scripts/test-phone.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.1.0",
@@ -18,8 +19,10 @@
     "class-variance-authority": "^0.7.1",
     "cloudinary": "^2.10.0",
     "clsx": "^2.1.1",
+    "country-flag-icons": "^1.5.19",
     "gsap": "^3.15.0",
     "lenis": "^1.3.23",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "^0.468.0",
     "motion": "^12.42.2",
     "next": "16.2.9",
@@ -29,8 +32,7 @@
     "react-dom": "19.2.4",
     "react-icons": "^5.7.0",
     "tailwind-merge": "^3.6.0",
-    "three": "^0.185.1",
-    "libphonenumber-js": "^1.13.18"
+    "three": "^0.185.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
