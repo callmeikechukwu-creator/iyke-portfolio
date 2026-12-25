@@ -1,20 +1,30 @@
-import type { Ref } from "react";
+import type { CSSProperties } from "react";
 import Portrait from "./Portrait";
-import Socials from "./Socials";
 import s from "./Welcome.module.css";
 
-type Props = { mark: Ref<HTMLSpanElement>; landed: boolean; button: Ref<HTMLButtonElement>; cta: string; onContact: () => void };
+const tape = "UNDER MAINTENANCE ✦ NEW CHAPTER LOADING ✦ ".repeat(8);
+const words = ["Website", "Under", "Maintenance"];
 
-export default function Welcome({ mark, landed, button, cta, onContact }: Props) {
+export default function Welcome() {
   return (
     <main className={s.page}>
-      <Portrait mark={mark} landed={landed} />
-      <p className={s.status}>Under maintenance</p>
-      <h1>A new chapter is taking shape.</h1>
-      <p>This space is being rebuilt into a more considered home for my work, writing and projects. The next version is underway.</p>
-      <p className={s.me}>I’m <b>Ikechukwu</b>. I design and build websites and apps.</p>
-      <button ref={button} type="button" className={cta} onClick={onContact}>Get in touch</button>
-      <Socials />
+      <div className={s.hero}>
+        <div className={`${s.tape} ${s.gold}`} aria-hidden="true"><div>{tape}</div></div>
+        <div className={`${s.tape} ${s.ink}`} aria-hidden="true"><div>{tape}</div></div>
+        <Portrait />
+      </div>
+      <h1 className={s.title} aria-label="Website under maintenance">
+        {words.map((word, line) => (
+          <span key={word} aria-hidden="true">
+            {[...word].map((letter, i) => <i key={i} style={{ "--d": `${1.2 + line * 0.3 + i * 0.035}s` } as CSSProperties}>{letter}</i>)}
+          </span>
+        ))}
+      </h1>
+      <section className={s.card}>
+        <b>A new chapter is taking shape.</b>
+        <p>This space is being rebuilt into a more considered home for my work, writing and projects.</p>
+        <p className={s.me}>I’m <strong>Ikechukwu</strong>. I design and build websites and apps.</p>
+      </section>
     </main>
   );
 }

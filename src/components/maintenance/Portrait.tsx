@@ -1,5 +1,4 @@
-import { useState, type Ref } from "react";
-import Aperture from "./Aperture";
+import { useState } from "react";
 import s from "./Portrait.module.css";
 
 // Set NEXT_PUBLIC_PORTRAIT_URL to the photo's iyke-storage link.
@@ -12,7 +11,7 @@ const shape = Array.from({ length: 144 }, (_, i) => {
   return `${i ? "L" : "M"}${(0.5 + r * Math.cos(a)).toFixed(4)} ${(0.5 + r * Math.sin(a)).toFixed(4)}`;
 }).join("") + "Z";
 
-export default function Portrait({ mark, landed }: { mark: Ref<HTMLSpanElement>; landed: boolean }) {
+export default function Portrait() {
   const [state, setState] = useState<"loading" | "ready" | "failed">(photo ? "loading" : "failed");
   // The photo can finish before React attaches its handlers.
   const check = (img: HTMLImageElement | null) => {
@@ -23,12 +22,10 @@ export default function Portrait({ mark, landed }: { mark: Ref<HTMLSpanElement>;
       <svg width="0" height="0" aria-hidden="true">
         <clipPath id="portrait-shape" clipPathUnits="objectBoundingBox"><path d={shape} /></clipPath>
       </svg>
-      <svg className={s.orbit} viewBox="0 0 200 200" role="img" aria-label="Based in Ibadan, Nigeria">
-        <path id="orbit" d="M100 9a91 91 0 1 1-.1 0" />
-        <text><textPath href="#orbit" textLength="568">IBADAN, NIGERIA ✦ 7.38° N 3.95° E ✦ IBADAN, NIGERIA ✦</textPath></text>
-      </svg>
       <div className={`${s.frame} ${state === "loading" ? s.loading : ""}`}>
-        <span ref={mark} className={s.mark} aria-hidden="true">{landed && state === "failed" && <Aperture />}</span>
+        {state === "failed" && (
+          <svg className={s.person} viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="17" /><path d="M17 100c0-52 66-52 66 0z" /></svg>
+        )}
         {photo && state !== "failed" && (
           <img ref={check} className={state === "ready" ? s.ready : ""} src={photo} alt="Ikechukwu" onLoad={() => setState("ready")} onError={() => setState("failed")} />
         )}
