@@ -1,0 +1,110 @@
+From bf4d70d920661eaef9797d64db41cb747e8af9b6 Mon Sep 17 00:00:00 2001
+From: thecreativeiyke <155024464+thecreativeiyke@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 21:40:00 +0000
+Subject: [PATCH] feat: contact form errors and return to page
+
+---
+ 2 files changed
+
+diff --git a/src/components/maintenance/ContactSheet.tsx b/src/components/maintenance/ContactSheet.tsx
+index 3da4cfc..0aa7cea 100644
+--- a/src/components/maintenance/ContactSheet.tsx
++++ b/src/components/maintenance/ContactSheet.tsx
+@@ -6,3 +6,5 @@ import { getCountryCallingCode, type CountryCode } from "libphonenumber-js/max";
+ import Aperture, { BLADES, bladeStyle } from "./Aperture";
++import FieldError from "./FieldError";
+ import Picker from "./Picker";
++import { validate, type Errors } from "./validate";
+ import { countries, isCompletePhone, placeholderFor, readPhone } from "./phone";
+@@ -38,3 +40,3 @@ const countryOptions = countries.map((c) => ({ id: c.code, label: c.name, hint:
+ 
+-export default function ContactSheet({ preview, onClose }: { preview: boolean; onClose: () => void }) {
++export default function ContactSheet({ preview, onClose, onDone }: { preview: boolean; onClose: () => void; onDone: () => void }) {
+   const dialog = useRef<HTMLDialogElement>(null);
+@@ -75,5 +77,5 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+   const set = (key: keyof typeof fields) => (e: { target: { value: string } }) => setFields((f) => ({ ...f, [key]: e.target.value }));
+-  const ready =
+-    fields.name.trim() !== "" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) && isCompletePhone(phone.value, phone.country) &&
+-    fields.message.trim() !== "" && (reason !== "other" || fields.other.trim() !== "");
++  const [tried, setTried] = useState(false);
++  const found = validate(fields, !phone.value || isCompletePhone(phone.value, phone.country), reason === "other");
++  const errors: Errors = tried ? found : {};
+   const close = () => dialog.current?.close();
+@@ -93,2 +95,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+         setReason("");
++        setTried(false);
+       }, 3200),
+@@ -98,3 +101,8 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+     e.preventDefault();
+-    if (ready && status === "edit") send();
++    if (status !== "edit") return;
++    setTried(true);
++    const first = Object.keys(found)[0];
++    if (!first) return send();
++    const field = { name: "name", email: "email", phone: "tel", other: "topic-detail", message: "message" }[first];
++    dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
+   };
+@@ -111,3 +119,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+   return (
+-    <dialog ref={dialog} className={styles.sheet} data-s={full ? status : undefined} onCancel={(e) => { if (status === "send") e.preventDefault(); }} aria-label="Get in touch" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
++    <dialog ref={dialog} className={styles.sheet} data-s={full ? status : undefined} onCancel={(e) => { if (status === "send") e.preventDefault(); }} aria-label="Contact form" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+       <div className={styles.grab} />
+@@ -118,3 +126,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+       }}>
+-        <h2>Get in touch</h2>
++        <h2>Contact form</h2>
+         <button type="button" className={styles.close} onClick={close}>Close</button>
+@@ -132,4 +140,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+             <p>Thank you for writing. I’ll get back to you by email.</p>
+-            <small>Preview only: nothing was sent.</small>
+-            <button type="button" className={styles.go} autoFocus onClick={close}>Close</button>
++            <button type="button" className={styles.go} autoFocus onClick={onDone}>Back to the page</button>
+           </section>
+@@ -144,7 +151,7 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+         ) : (
+-          <form onSubmit={submit}>
+-            <label>Your name<input id="contact-name" name="name" type="text" required autoComplete="name" autoCapitalize="words" placeholder="Ada Okafor" value={fields.name} onChange={set("name")} /></label>
+-            <label>Email<input id="contact-email" name="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ada@example.com" value={fields.email} onChange={set("email")} /></label>
++          <form onSubmit={submit} noValidate>
++            <label>Your name<input id="contact-name" name="name" type="text" required autoComplete="name" autoCapitalize="words" placeholder="Ada Okafor" value={fields.name} onChange={set("name")} aria-invalid={!!errors.name} /><FieldError text={errors.name} /></label>
++            <label>Email<input id="contact-email" name="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ada@example.com" value={fields.email} onChange={set("email")} aria-invalid={!!errors.email} /><FieldError text={errors.email} /></label>
+             <div className={styles.f}>
+-              <span>Phone number</span>
++              <span>Phone number (optional)</span>
+               <div className={styles.tel}>
+@@ -155,3 +162,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+                   <em>+{getCountryCallingCode(phone.country)}</em>
+-                  <input id="contact-phone" name="tel" type="tel" inputMode="tel" required autoComplete="tel" aria-label="Phone number" placeholder={placeholderFor(phone.country)} value={phone.value} onChange={(e) => setPhone(readPhone(e.target.value, phone.country))} />
++                  <input id="contact-phone" name="tel" type="tel" inputMode="tel" aria-invalid={!!errors.phone} autoComplete="tel" aria-label="Phone number" placeholder={placeholderFor(phone.country)} value={phone.value} onChange={(e) => setPhone(readPhone(e.target.value, phone.country))} />
+                 </div>
+@@ -159,2 +166,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+             </div>
++            <FieldError text={errors.phone} />
+             <div className={styles.f}>
+@@ -166,3 +174,3 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+             <div className={`${styles.other} ${reason === "other" ? styles.on : ""}`}>
+-              <div><label>What’s on your mind?<input name="topic-detail" autoComplete="off" placeholder="A few words is enough" value={fields.other} onChange={set("other")} /></label></div>
++              <div><label>What’s on your mind?<input name="topic-detail" autoComplete="off" placeholder="A few words is enough" value={fields.other} onChange={set("other")} aria-invalid={!!errors.other} /><FieldError text={errors.other} /></label></div>
+             </div>
+@@ -170,7 +178,8 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
+               <span className={styles.msg}>
+-                <textarea ref={message} name="message" autoComplete="off" rows={3} required maxLength={LIMIT} placeholder="Tell me what you have in mind…" value={fields.message} onChange={set("message")} />
++                <textarea ref={message} name="message" autoComplete="off" rows={3} required maxLength={LIMIT} placeholder="Tell me what you have in mind…" value={fields.message} onChange={set("message")} aria-invalid={!!errors.message} />
+                 <em className={styles.count}>{fields.message.length} / {LIMIT}</em>
+               </span>
++              <FieldError text={errors.message} />
+             </label>
+-            <button className={styles.go} disabled={!ready || status === "busy"} aria-busy={status === "busy" || undefined}>
++            <button className={styles.go} disabled={status === "busy"} aria-busy={status === "busy" || undefined}>
+               {status === "busy" ? (<><span className={styles.ap}><Aperture /></span>Sending…</>) : "Send message"}
+diff --git a/src/components/maintenance/MaintenanceExperience.module.css b/src/components/maintenance/MaintenanceExperience.module.css
+index 685350c..051aceb 100644
+--- a/src/components/maintenance/MaintenanceExperience.module.css
++++ b/src/components/maintenance/MaintenanceExperience.module.css
+@@ -82 +82,3 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f8f9fc inset;-webkit-text-
+ .shut{flex:none;width:40px;height:40px;padding:0;margin-left:12px;border:0;border-radius:50%;background:#eaf2fd;display:grid;place-items:center;cursor:pointer}.shut svg{width:18px;height:18px}.shut path{stroke:#1d4ea8;stroke-width:1.8;stroke-linecap:round}
++.root .other:not(.on) label{padding-top:0}
++.root input[aria-invalid="true"],.root textarea[aria-invalid="true"]{border-color:#e6a59d!important}
+-- 
+2.43.0
+
