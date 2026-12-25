@@ -4,7 +4,9 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from "
 import * as flags from "country-flag-icons/string/3x2";
 import { getCountryCallingCode, type CountryCode } from "libphonenumber-js/max";
 import Aperture, { BLADES, bladeStyle } from "./Aperture";
+import FieldError from "./FieldError";
 import Picker from "./Picker";
+import { validate, type Errors } from "./validate";
 import { countries, isCompletePhone, placeholderFor, readPhone } from "./phone";
 import styles from "./MaintenanceExperience.module.css";
 
@@ -36,7 +38,7 @@ function Flag({ code }: { code: CountryCode }) {
 }
 const countryOptions = countries.map((c) => ({ id: c.code, label: c.name, hint: c.dial, icon: <Flag code={c.code} /> }));
 
-export default function ContactSheet({ preview, onClose }: { preview: boolean; onClose: () => void }) {
+export default function ContactSheet({ preview, onClose, onDone }: { preview: boolean; onClose: () => void; onDone: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const message = useRef<HTMLTextAreaElement>(null);
   const dragStart = useRef<number | null>(null);
@@ -73,9 +75,9 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
   useEffect(() => () => timers.current.forEach(window.clearTimeout), []);
 
   const set = (key: keyof typeof fields) => (e: { target: { value: string } }) => setFields((f) => ({ ...f, [key]: e.target.value }));
-  const ready =
-    fields.name.trim() !== "" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email) && isCompletePhone(phone.value, phone.country) &&
-    fields.message.trim() !== "" && (reason !== "other" || fields.other.trim() !== "");
+  const [tried, setTried] = useState(false);
+  const found = validate(fields, !phone.value || isCompletePhone(phone.value, phone.country), reason === "other");
+  const errors: Errors = tried ? found : {};
   const close = () => dialog.current?.close();
 
   // No backend is connected, so nothing leaves the browser. The outcome is "not sent",
@@ -91,12 +93,18 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
         setFields({ name: "", email: "", other: "", message: "" });
         setPhone({ country: "NG", value: "" });
         setReason("");
+        setTried(false);
       }, 3200),
     ];
   };
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (ready && status === "edit") send();
+    if (status !== "edit") return;
+    setTried(true);
+    const first = Object.keys(found)[0];
+    if (!first) return send();
+    const field = { name: "name", email: "email", phone: "tel", other: "topic-detail", message: "message" }[first];
+    dialog.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
   };
   const full = status === "send" || status === "ok" || status === "no";
   const drag = (e: PointerEvent<HTMLDivElement>) => {
@@ -109,14 +117,14 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
   };
 
   return (
-    <dialog ref={dialog} className={styles.sheet} data-s={full ? status : undefined} onCancel={(e) => { if (status === "send") e.preventDefault(); }} aria-label="Get in touch" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <dialog ref={dialog} className={styles.sheet} data-s={full ? status : undefined} onCancel={(e) => { if (status === "send") e.preventDefault(); }} aria-label="Contact form" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={styles.grab} />
       <div className={`${styles.top} ${scrolled ? styles.up : ""}`} onPointerMove={drag} onPointerUp={drop} onPointerDown={(e) => {
         if ((e.target as HTMLElement).tagName === "BUTTON") return;
         dragStart.current = e.clientY;
         e.currentTarget.setPointerCapture(e.pointerId);
       }}>
-        <h2>Get in touch</h2>
+        <h2>Contact form</h2>
         <button type="button" className={styles.close} onClick={close}>Close</button>
       </div>
       <div className={styles.body} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
@@ -130,8 +138,7 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
             <Result ok />
             <h2>Message received.</h2>
             <p>Thank you for writing. I’ll get back to you by email.</p>
-            <small>Preview only: nothing was sent.</small>
-            <button type="button" className={styles.go} autoFocus onClick={close}>Close</button>
+            <button type="button" className={styles.go} autoFocus onClick={onDone}>Back to the page</button>
           </section>
         ) : status === "no" ? (
           <section className={`${styles.done} ${styles["s-no"]}`} role="alert">
@@ -142,21 +149,22 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
             <button type="button" className={`${styles.go} ${styles.alt}`} onClick={() => setStatus("edit")}>Edit message</button>
           </section>
         ) : (
-          <form onSubmit={submit}>
-            <label>Your name<input id="contact-name" name="name" type="text" required autoComplete="name" autoCapitalize="words" placeholder="Ada Okafor" value={fields.name} onChange={set("name")} /></label>
-            <label>Email<input id="contact-email" name="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ada@example.com" value={fields.email} onChange={set("email")} /></label>
+          <form onSubmit={submit} noValidate>
+            <label>Your name<input id="contact-name" name="name" type="text" required autoComplete="name" autoCapitalize="words" placeholder="Ada Okafor" value={fields.name} onChange={set("name")} aria-invalid={!!errors.name} /><FieldError text={errors.name} /></label>
+            <label>Email<input id="contact-email" name="email" type="email" inputMode="email" required autoComplete="email" autoCapitalize="none" spellCheck={false} placeholder="ada@example.com" value={fields.email} onChange={set("email")} aria-invalid={!!errors.email} /><FieldError text={errors.email} /></label>
             <div className={styles.f}>
-              <span>Phone number</span>
+              <span>Phone number (optional)</span>
               <div className={styles.tel}>
                 <button type="button" className={`${styles.pick} ${styles.cc}`} aria-haspopup="dialog" aria-label={`Country: ${countries.find((c) => c.code === phone.country)?.name}`} onClick={() => setPicker("country")}>
                   <b><Flag code={phone.country} /></b>
                 </button>
                 <div className={styles.num}>
                   <em>+{getCountryCallingCode(phone.country)}</em>
-                  <input id="contact-phone" name="tel" type="tel" inputMode="tel" required autoComplete="tel" aria-label="Phone number" placeholder={placeholderFor(phone.country)} value={phone.value} onChange={(e) => setPhone(readPhone(e.target.value, phone.country))} />
+                  <input id="contact-phone" name="tel" type="tel" inputMode="tel" aria-invalid={!!errors.phone} autoComplete="tel" aria-label="Phone number" placeholder={placeholderFor(phone.country)} value={phone.value} onChange={(e) => setPhone(readPhone(e.target.value, phone.country))} />
                 </div>
               </div>
             </div>
+            <FieldError text={errors.phone} />
             <div className={styles.f}>
               <span>What brings you here?</span>
               <button type="button" className={`${styles.pick} ${styles.why} ${reason ? styles.set : ""}`} aria-haspopup="dialog" onClick={() => setPicker("reason")}>
@@ -164,15 +172,16 @@ export default function ContactSheet({ preview, onClose }: { preview: boolean; o
               </button>
             </div>
             <div className={`${styles.other} ${reason === "other" ? styles.on : ""}`}>
-              <div><label>What’s on your mind?<input name="topic-detail" autoComplete="off" placeholder="A few words is enough" value={fields.other} onChange={set("other")} /></label></div>
+              <div><label>What’s on your mind?<input name="topic-detail" autoComplete="off" placeholder="A few words is enough" value={fields.other} onChange={set("other")} aria-invalid={!!errors.other} /><FieldError text={errors.other} /></label></div>
             </div>
             <label>Your message
               <span className={styles.msg}>
-                <textarea ref={message} name="message" autoComplete="off" rows={3} required maxLength={LIMIT} placeholder="Tell me what you have in mind…" value={fields.message} onChange={set("message")} />
+                <textarea ref={message} name="message" autoComplete="off" rows={3} required maxLength={LIMIT} placeholder="Tell me what you have in mind…" value={fields.message} onChange={set("message")} aria-invalid={!!errors.message} />
                 <em className={styles.count}>{fields.message.length} / {LIMIT}</em>
               </span>
+              <FieldError text={errors.message} />
             </label>
-            <button className={styles.go} disabled={!ready || status === "busy"} aria-busy={status === "busy" || undefined}>
+            <button className={styles.go} disabled={status === "busy"} aria-busy={status === "busy" || undefined}>
               {status === "busy" ? (<><span className={styles.ap}><Aperture /></span>Sending…</>) : "Send message"}
             </button>
             <small>I’ll reply by email within two days.</small>
