@@ -1,0 +1,2 @@
+.error{display:block;font-size:13px;font-weight:400;line-height:1.4;color:#a8443a;animation:in .3s both}
+@keyframes in{from{opacity:0;translate:0 -4px}}

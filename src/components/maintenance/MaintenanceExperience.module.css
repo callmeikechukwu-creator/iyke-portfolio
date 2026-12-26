@@ -1,0 +1,85 @@
+/* Ported from the approved HTML artifact. */
+.root{position:fixed;inset:0;overflow:auto;z-index:10000;
+
+*{box-sizing:border-box;margin:0;padding:0}&{font-family:'Studio Feixen Sans',system-ui,sans-serif;background:#f3f5f8;color:#111b30;text-align:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+header{display:flex;justify-content:center;padding:16px 12px 0}.brand{display:flex;align-items:center;gap:12px;background:#0b1121;color:#fff;padding:8px 22px 8px 8px;border-radius:99px;animation:pill .9s .15s cubic-bezier(.7,0,.2,1) both}
+.brand svg{width:44px;height:44px;flex:0 0 44px}.brand span{font-weight:600;font-size:clamp(18px,2.2vw,23px);white-space:nowrap;animation:name .7s .8s both}
+.bl{transform-origin:256px 256px;animation:blade .9s calc(var(--i)*70ms) cubic-bezier(.2,1.3,.3,1) both}.hub{transform-origin:256px 256px;animation:hub .5s .75s cubic-bezier(.3,1.8,.5,1) both}
+
+&{background:#fff}main{display:flex;flex-direction:column;align-items:center;padding:8px 20px 40px}
+.art{position:relative;width:min(100%,600px,70vh);aspect-ratio:630/430;margin-bottom:12px}.art img,.glow{position:absolute;inset:0;width:100%;height:100%}
+.back{animation:pop .8s both}.big{animation:gin 1.4s .2s cubic-bezier(.2,1.2,.3,1) both,spin 18s 1.6s linear infinite}.small{animation:gin 1.4s .4s cubic-bezier(.2,1.2,.3,1) both,rev 12s 1.8s linear infinite}
+.front{animation:rise 1s .55s cubic-bezier(.2,1.3,.3,1) both,float 6s 1.6s ease-in-out infinite}
+.glow{left:38%;top:45%;width:44%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#ff000055,transparent);animation:pulse 3s 1.5s ease-in-out infinite both}
+h1{font-weight:600;font-size:clamp(34px,5vw,60px);line-height:1.08;letter-spacing:-.035em;max-width:16ch;text-wrap:balance}p{color:#4c5870;line-height:1.65;max-width:44ch;margin-top:14px}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.glow{display:none}}header{padding-top:36px}.brand{animation:none}.brand span{animation:none}.brand svg polygon{animation:none}
+.cta,.go{font:600 16px 'Studio Feixen Sans',system-ui;background:#0b1121;color:#fff;border:0;border-radius:99px;padding:15px 30px;cursor:pointer}.cta{margin-top:22px}
+.intro{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;gap:26px;align-items:center;justify-content:center;background:#0b1121;color:#fff;transition:background .8s}
+.intro svg{width:min(46vw,38vh,230px);transform-origin:0 0;transition:transform .9s cubic-bezier(.7,0,.2,1)}.intro polygon{transform-origin:256px 256px;animation:blade 1.2s calc(var(--i)*110ms) cubic-bezier(.2,1.2,.3,1) both}.intro p{color:#fff;font-size:22px;padding:0 20px;animation:up .8s 1s both;transition:opacity .3s}
+.intro.land{background:transparent;pointer-events:none}.intro.land p{opacity:0}
+dialog{font-family:'Studio Feixen Sans',system-ui;color:#111b30;border:0;padding:0;background:#fff;width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:26px 26px 0 0;overflow:hidden;text-align:left}
+dialog[open]{display:flex;flex-direction:column;animation:sheet .45s cubic-bezier(.2,.9,.2,1)}dialog::backdrop{background:#0b1121b3;backdrop-filter:blur(5px)}
+.grab{width:42px;height:5px;border-radius:9px;background:#cbd2de;margin:10px auto 0;flex:none}.top{display:flex;justify-content:space-between;align-items:center;padding:8px 22px 12px;touch-action:none}h2{font-size:22px}.close:not(.go){font:600 15px 'Studio Feixen Sans';color:#1d4ea8;background:#eaf2fd;border:0;border-radius:99px;padding:10px 18px}
+.body{overflow-y:auto;overscroll-behavior:contain;padding:4px 22px calc(24px + env(safe-area-inset-bottom,0px))}form{display:grid;gap:14px}label,.dd>span{display:grid;gap:6px;font-size:14px;font-weight:600}
+input:not([type=checkbox]),textarea,.pick{font:16px 'Studio Feixen Sans',system-ui;width:100%;padding:13px 15px;border:1.5px solid #d5dbe6;border-radius:14px;background:#f8f9fc;color:inherit;text-align:left}.pick b{font-weight:400}.pick:after{content:"";float:right;width:8px;height:8px;border:solid #111b30;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:4px}
+.go{width:100%}small{font-size:13px;color:#5b667c;text-align:center}.sim{display:flex;justify-content:center;font-weight:400;color:#8a5a00}h3{font-size:15px;margin-top:8px}
+.old{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.soc{display:grid;justify-items:center;gap:8px;font:600 13px 'Studio Feixen Sans';color:#111b30;background:#fff;border:1.5px solid #e1e6ef;border-radius:18px;padding:14px 4px;transition:.25s}.soc:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 12px 24px #0b11211f}.soc i{font-style:normal;color:#fff;background:var(--c);width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.done{display:none;justify-items:center;text-align:center;gap:12px;padding-bottom:8px}.done p{margin:0 0 8px}[data-s=ok] .s-ok,[data-s=no] .s-no{display:grid}[data-s=ok] form,[data-s=no] form{display:none}
+.res{width:150px}.res g{transform-origin:256px 256px;animation:blade 1s calc(var(--i)*80ms) cubic-bezier(.2,1.3,.3,1) both}.tick{fill:none;stroke:#fff;stroke-width:28;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:200;animation:draw .7s .8s both}
+@media(max-height:500px){dialog{max-height:98dvh}.dd.on{transform:none}}
+@media(min-width:700px){dialog{margin:auto;width:480px;border-radius:26px}.grab{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.intro svg{transition:none}}.tel{grid-template-columns:92px 1fr!important}.cc{display:flex;align-items:center;justify-content:space-between;padding:0 12px}.cc:after,.pick:after{float:none}.pick{position:relative;padding-right:38px}.pick:after{position:absolute;right:15px;top:50%;margin-top:-6px}.cc{padding-right:34px}.num{display:flex;align-items:center;border:1.5px solid #d5dbe6;border-radius:14px;background:#f8f9fc;padding-left:14px}.num:focus-within{border-color:#468ce1;box-shadow:0 0 0 3px #468ce133}.num em{font:600 16px 'Studio Feixen Sans';font-style:normal;padding-right:10px;border-right:1.5px solid #d5dbe6}.num input{border:0!important;background:none!important;outline:0;min-width:0;font-variant-numeric:tabular-nums;letter-spacing:.02em}::placeholder{color:#8b94a7;opacity:1}.pe{color:#c02a20;text-align:left;font-weight:400}.pe:empty{display:none}.flag{display:block;width:30px;height:30px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 3px #d5dbe6;flex:none}.flag svg{width:100%;height:100%}.opt{justify-content:flex-start}.opt>span{flex:1}.picker.tall{height:72dvh}.picker .body{flex:1}.find{position:sticky;top:0;background:#fff;z-index:1;padding-bottom:10px}.search{margin:0!important;padding-right:52px!important}.x{position:absolute;right:10px;top:10px;width:30px;height:30px;border:0;border-radius:50%;background:#e4eaf4;display:grid;place-items:center}.x[hidden],.empty[hidden],.find[hidden]{display:none}.x svg{width:16px;height:16px}.x path{stroke:#111b30;stroke-width:1.8;stroke-linecap:round}.empty{text-align:center;padding:30px 10px;display:grid;gap:10px;justify-items:center}.spin{display:inline-block;width:17px;height:17px;margin-right:10px;vertical-align:-3px;border:2.5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}.go:disabled{opacity:.4;cursor:default}.go[aria-busy]{opacity:1}.msg{display:block;border:1.5px solid #d5dbe6;border-radius:18px;background:#f8f9fc;padding-bottom:8px}.msg:focus-within{border-color:#468ce1;box-shadow:0 0 0 3px #468ce133}.msg textarea{display:block;resize:none;border:0!important;background:none!important;outline:0;min-height:100px}.msg em{display:block;text-align:right;padding-right:14px;font:400 12px 'Studio Feixen Sans';color:#8b94a7}.ap{display:inline-block;width:22px;height:22px;margin-right:10px;vertical-align:-5px;animation:sp 2.4s linear infinite}.ap svg{width:100%;height:100%}.ap polygon{animation:fade 1.05s calc(var(--i)*.15s) infinite both}.ap.big{width:140px;height:140px;margin:0}.sheet[data-s]{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.sheet[data-s] :is(.grab,.top){display:none}.sheet[data-s] .body{flex:1;display:grid;align-content:center;justify-items:center}.done{max-width:420px;animation:up .6s}[data-s=send] .s-send{display:grid;gap:30px}[data-s=send] form{display:none}header{padding-top:clamp(34px,8dvh,96px)!important}main{min-height:calc(100dvh - clamp(100px,8dvh + 70px,170px));justify-content:space-evenly}.art{width:min(100%,640px,62dvh)!important}.brand{clip-path:inset(0 calc(100% - 60px) 0 0 round 99px);transition:clip-path 1.1s cubic-bezier(.6,0,.2,1)}.brand span{opacity:0;transform:translateX(-40px);transition:1s .15s}&.open .brand{clip-path:inset(0 0 0 0 round 99px)}&.open .brand span{opacity:1;transform:none}
+.intro svg{transition-duration:1.3s}.intro p{animation-delay:1.7s;animation-duration:1.2s}.intro polygon{animation-duration:1.8s;animation-delay:calc(var(--i)*170ms)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}.soc{font:600 14px 'Studio Feixen Sans';color:#111b30;background:#fff;border:1.5px solid #d5dbe6;border-radius:99px;padding:11px 16px;cursor:pointer}.cta{margin-top:20px}.note{display:block;min-height:20px;margin-top:8px}
+.f{display:grid;gap:6px;font-size:14px;font-weight:600}.pick b{font-weight:400}.tel{display:grid;grid-template-columns:118px 1fr;gap:8px}
+.other{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;margin-top:-14px;transition:.45s}.other>div{overflow:hidden;min-height:0}.other label{padding-top:14px}.other.on{grid-template-rows:1fr;opacity:1;visibility:visible;margin-top:0}
+.picker{max-height:70dvh;box-shadow:0 -20px 60px #0007}@media(min-width:700px){.picker{width:380px}}
+.opts{display:grid;gap:8px}.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:600 15px 'Studio Feixen Sans';color:#111b30;background:#f4f6fa;border:1.5px solid #dde2ec;border-radius:16px;padding:13px 16px;cursor:pointer}.opt small{display:block;font-weight:400;text-align:left}.opt:after{content:"";width:18px;height:18px;flex:none;border-radius:50%;border:2px solid #b4bdcc}.opt[aria-checked=true]{background:#eaf2fd;border-color:#468ce1}.opt[aria-checked=true]:after{border:6px solid #1d4ea8}.search{margin-bottom:10px}
+[data-s=wait] .s-no{display:grid}[data-s=wait] form{display:none}.alt{background:#eaf2fd;color:#1d4ea8}.why b{color:#8b94a7;font-weight:400}.why.set b{color:#111b30;font-weight:600}.top{background:#fff;position:relative;z-index:3;border-bottom:1px solid transparent;transition:border-color .2s}.top.up{border-bottom-color:#e6eaf1}.body{padding-top:16px!important}.find{top:-16px!important;padding-top:6px}
+h1,h2,h3{color:#111b30}
+button{cursor:pointer}
+input:focus-visible,button:focus-visible{outline:2px solid #468ce1;outline-offset:2px}
+.num input:focus-visible,.msg textarea:focus-visible{outline:none;box-shadow:none}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f8f9fc inset;-webkit-text-fill-color:#111b30}
+.divider{border:0;height:1px;background:#d5dbe6;margin:6px 4px}
+.sheet[data-s]{background:#fff}
+.sheet[data-s] .body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px!important}
+.sheet[data-s] .done{width:100%;max-width:380px;gap:16px;margin:auto}
+.sheet[data-s] h2{font-size:28px;line-height:1.15}
+.sheet[data-s] .done p{margin-bottom:20px;font-size:16px;line-height:1.6}
+.sheet[data-s] :is(.res,.ap.big){box-sizing:content-box;width:min(36vw,24vh,148px);height:min(36vw,24vh,148px);margin:14px 0 30px;padding:28px;border-radius:50%;background:#eef3fc;box-shadow:0 0 0 14px #f7f9fe}
+.sheet[data-s] .s-no .res{background:#fcecea;box-shadow:0 0 0 14px #fef7f6}
+.sheet[data-s] :is(.ap.big,.res) circle{fill:#142850}
+.sheet[data-s] .tick{stroke:#fff}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(1),.s-ok g:nth-of-type(1) polygon){fill:#1c4aa8}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(2),.s-ok g:nth-of-type(2) polygon){fill:#2654b0}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(3),.s-ok g:nth-of-type(3) polygon){fill:#305fb8}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(4),.s-ok g:nth-of-type(4) polygon){fill:#3a6ac0}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(5),.s-ok g:nth-of-type(5) polygon){fill:#4575c8}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(6),.s-ok g:nth-of-type(6) polygon){fill:#4f80d0}
+.sheet[data-s] :is(.ap.big polygon:nth-of-type(7),.s-ok g:nth-of-type(7) polygon){fill:#598bd8}
+.sheet[data-s] .s-no g polygon{fill:#a8231c}
+}
+@keyframes blade{from{opacity:0;transform:rotate(-140deg) scale(1.7)}}
+@keyframes hub{from{transform:scale(0)}}
+@keyframes pill{from{clip-path:inset(0 calc(100% - 60px) 0 0 round 99px)}to{clip-path:inset(0 round 99px)}}
+@keyframes name{from{opacity:0;transform:translateX(-14px)}}
+@keyframes pop{from{opacity:0;transform:scale(.8)}}
+@keyframes gin{from{opacity:0;transform:scale(.2) rotate(-180deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(16%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rev{to{transform:rotate(-360deg)}}
+@keyframes float{50%{transform:translateY(-2%)}}
+@keyframes pulse{0%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.8)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes sheet{from{transform:translateY(100%)}}
+@keyframes draw{from{stroke-dashoffset:200;opacity:0}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes fade{0%,100%{opacity:1}50%{opacity:.2}}
+.field{position:relative}.field .x{top:50%;transform:translateY(-50%);padding:0}
+.top h2{margin:0;line-height:1.2;text-align:left}.top h2 small{display:block;margin-top:4px;font-size:14px;font-weight:400;color:#5b6579}
+.shut{flex:none;width:40px;height:40px;padding:0;margin-left:12px;border:0;border-radius:50%;background:#eaf2fd;display:grid;place-items:center;cursor:pointer}.shut svg{width:18px;height:18px}.shut path{stroke:#1d4ea8;stroke-width:1.8;stroke-linecap:round}
+.root .other:not(.on) label{padding-top:0}
+.root input[aria-invalid="true"],.root textarea[aria-invalid="true"]{border-color:#e6a59d!important}
+.root .msg{position:relative;padding-bottom:0;margin-bottom:20px}.root .msg em{position:absolute;right:4px;top:100%;margin-top:4px;padding:0}

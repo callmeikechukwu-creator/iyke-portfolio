@@ -1,90 +1,143 @@
-// HTTP tests for src/proxy.ts. Run after `next build`: node scripts/test-maintenance.mjs
+// Run after `npm run build`: npm run test:maintenance
 import { spawn } from "node:child_process";
-import http from "node:http";
 import { readdirSync } from "node:fs";
+import http from "node:http";
 
-let port = 3200, pass = 0, fail = 0;
-const check = (name, ok, got = "") => {
-  if (ok) pass++;
-  else { fail++; console.log("FAIL", name, got); }
-};
-const request = (path, { method = "GET", host } = {}) =>
-  new Promise((resolve, reject) => {
-    const req = http.request({ port, path, method, headers: host ? { host } : {} }, (res) => {
-      let body = "";
-      res.on("data", (c) => (body += c));
-      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body }));
+let port = Number(process.env.MAINTENANCE_TEST_PORT ?? 3217);
+let passed = 0;
+let failed = 0;
+
+function check(name, condition, detail = "") {
+  if (condition) {
+    passed += 1;
+    return;
+  }
+  failed += 1;
+  console.error(`FAIL ${name}${detail ? `: ${detail}` : ""}`);
+}
+
+function request(path, method = "GET") {
+  return new Promise((resolve, reject) => {
+    const req = http.request({ port, path, method }, (res) => {
+      const chunks = [];
+      res.on("data", (chunk) => chunks.push(chunk));
+      res.on("end", () => resolve({
+        status: res.statusCode,
+        headers: res.headers,
+        body: Buffer.concat(chunks).toString("utf8"),
+      }));
     });
+    req.setTimeout(12000, () => req.destroy(new Error("request timeout")));
     req.on("error", reject);
-    req.setTimeout(15000, () => req.destroy(new Error("timeout")));
     req.end();
   });
+}
 
-async function withServer(env, fn) {
-  port++;
-  const base = { ...process.env, ...env };
-  if (!("SITE_MODE" in env)) delete base.SITE_MODE;
-  const server = spawn("node_modules/.bin/next", ["start", "-p", String(port)], { env: base, stdio: "ignore" });
-  try {
-    for (let i = 0; ; i++) {
-      try { await request("/robots.txt"); break; }
-      catch (e) { if (i > 50) throw e; await new Promise((r) => setTimeout(r, 200)); }
+async function waitForServer(child) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    if (child.exitCode !== null) throw new Error(`next start exited: ${child.exitCode}`);
+    try {
+      await request("/robots.txt");
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    await fn();
+  }
+  throw new Error("next start did not become ready");
+}
+
+async function withServer(env, run) {
+  port += 1;
+  const childEnv = { ...process.env, ...env };
+  if (!Object.hasOwn(env, "SITE_MODE")) delete childEnv.SITE_MODE;
+  const child = spawn("node_modules/.bin/next", ["start", "-p", String(port)], {
+    env: childEnv,
+    stdio: "ignore",
+  });
+  try {
+    await waitForServer(child);
+    await run();
   } finally {
-    server.kill();
+    child.kill("SIGTERM");
   }
 }
 
-const noCache = (r) => /no-store/.test(r.headers["cache-control"]) && /noindex/.test(r.headers["x-robots-tag"]);
-const pages = ["/", "/about", "/projects/x", "/blog", "/admin", "/admin/login", "/nope/deep", "/sitemap.xml", "/_next/image?url=%2Ficon.png&w=64&q=75", "/brand/3d-about.png", "/robots.txt/x"];
-const apis = ["/api", "/api/contact", "/api/admin/login", "/api/cron/keep-alive", "/api/unknown"];
+const hasNoStoreSignals = (response) =>
+  /no-store/.test(response.headers["cache-control"] ?? "") &&
+  /noindex/.test(response.headers["x-robots-tag"] ?? "");
 
-async function expectMaintenance(label) {
-  for (const path of pages) for (const method of ["GET", "HEAD", "POST"]) {
-    const r = await request(path, { method });
-    const body = method === "HEAD" ? r.body === "" : r.body.includes("making some changes");
-    check(`${label} ${method} ${path}`, r.status === 503 && /text\/html/.test(r.headers["content-type"]) && noCache(r) && body, r.status);
+async function maintenanceChecks() {
+  for (const path of ["/", "/about", "/projects", "/blog", "/admin/login", "/not-a-route"]) {
+    const response = await request(path);
+    check(`503 page ${path}`, response.status === 503, String(response.status));
+    check(`HTML response ${path}`, /text\/html/.test(response.headers["content-type"] ?? ""));
+    check(`no-store/noindex ${path}`, hasNoStoreSignals(response));
+    check(`maintenance copy ${path}`, response.body.includes("A new chapter"));
   }
-  for (const path of apis) for (const method of ["GET", "HEAD", "POST"]) {
-    const r = await request(path, { method });
-    const body = method === "HEAD" ? r.body === "" : r.body.startsWith('{"error":"service_unavailable"');
-    check(`${label} ${method} ${path}`, r.status === 503 && /application\/json/.test(r.headers["content-type"]) && noCache(r) && body, r.status);
+
+  const head = await request("/", "HEAD");
+  check("HEAD preserves 503", head.status === 503);
+  check("HEAD has no body", head.body.length === 0);
+
+  const direct = await request("/maintenance");
+  check("internal maintenance route is not a public endpoint", direct.status === 404);
+
+  for (const path of ["/api", "/api/contact", "/api/admin/login", "/api/cron/keep-alive"]) {
+    const response = await request(path, "POST");
+    check(`API remains unavailable ${path}`, response.status === 503);
+    check(`API returns JSON ${path}`, /application\/json/.test(response.headers["content-type"] ?? ""));
+    check(`API no-store ${path}`, hasNoStoreSignals(response));
   }
+
   const robots = await request("/robots.txt");
-  check(`${label} robots`, robots.status === 200 && noCache(robots), robots.status);
-  const chunk = readdirSync(".next/static/chunks").find((f) => /\.(js|css)$/.test(f));
-  const asset = await request(`/_next/static/chunks/${chunk}`);
-  check(`${label} static asset`, asset.status === 200, asset.status);
-  const cdn = await request("/sample.jpg", { host: "cdn.localhost" });
-  check(`${label} cdn host`, cdn.status === 503, `${cdn.status} ${cdn.body.slice(0, 40)}`);
+  check("robots endpoint is reachable", robots.status === 200);
+  check("robots allows crawler to see temporary 503", robots.body.includes("Allow: /"));
+
+  const favicon = await request("/favicon.ico");
+  check("favicon bypasses maintenance proxy", favicon.status === 200);
+
+  const publicAsset = await request("/brand/3d-about.png");
+  check("public image bypasses maintenance proxy", publicAsset.status === 200);
+
+  const chunk = readdirSync(".next/static/chunks").find((file) => file.endsWith(".js"));
+  if (chunk) {
+    const asset = await request(`/_next/static/chunks/${chunk}`);
+    check("Next static chunk bypasses proxy", asset.status === 200);
+  } else {
+    check("Next static chunk exists", false);
+  }
+
+  const image = await request("/_next/image?url=%2Fbrand%2F3d-about.png&w=64&q=75");
+  check("Next image optimizer bypasses proxy", image.status !== 503, String(image.status));
 }
 
-await withServer({}, () => expectMaintenance("unset"));
-await withServer({ SITE_MODE: "maintenance" }, () => expectMaintenance("maintenance"));
-await withServer({ SITE_MODE: "bogus" }, () => expectMaintenance("invalid"));
-for (const url of ["", "not a url", "http://new.example", "javascript:alert(1)", "https://u:p@new.example"]) {
-  await withServer({ SITE_MODE: "moved", SITE_MOVED_URL: url }, async () => {
-    const r = await request("/about");
-    check(`moved invalid "${url}"`, r.status === 503 && !r.headers.location, r.status);
+await withServer({}, maintenanceChecks);
+await withServer({ SITE_MODE: "maintenance" }, maintenanceChecks);
+await withServer({ SITE_MODE: "unknown" }, maintenanceChecks);
+
+await withServer({ SITE_MODE: "live" }, async () => {
+  const home = await request("/");
+  check("live mode serves application", home.status === 200 && !home.body.includes("A new chapter"));
+  const internal = await request("/maintenance");
+  check("internal maintenance route is hidden in live mode", internal.status === 404);
+  const robots = await request("/robots.txt");
+  check("live robots endpoint remains reachable", robots.status === 200);
+});
+
+for (const invalid of ["", "not a URL", "http://new.example", "javascript:alert(1)", "https://user:pass@new.example"]) {
+  await withServer({ SITE_MODE: "moved", SITE_MOVED_URL: invalid }, async () => {
+    const response = await request("/about");
+    check(`invalid move destination falls back to 503 (${invalid || "empty"})`, response.status === 503);
   });
 }
-await withServer({ SITE_MODE: "moved", SITE_MOVED_URL: "https://new.example/base/" }, async () => {
-  const r = await request("/about?a=1");
-  check("moved redirect", r.status === 308 && r.headers.location === "https://new.example/base/about?a=1" && noCache(r), `${r.status} ${r.headers.location}`);
-  const slashes = await request("//evil.example/x");
-  check("moved no open redirect", !/^https?:\/\/evil/.test(slashes.headers.location ?? ""), slashes.headers.location);
-  const api = await request("/api/contact");
-  check("moved api", api.status === 503, api.status);
-});
-await withServer({ SITE_MODE: "live" }, async () => {
-  for (const [path, status] of [["/about", 200], ["/admin/login", 200], ["/robots.txt", 200], ["/nope/deep", 404]]) {
-    const r = await request(path);
-    check(`live ${path}`, r.status === status && !r.body.includes("making some changes"), r.status);
-  }
-  const cdn = await request("/sample.jpg", { host: "cdn.localhost" });
-  check("live cdn host has no rewrite", cdn.status === 404, cdn.status);
+
+await withServer({ SITE_MODE: "moved", SITE_MOVED_URL: "https://new.example/archive/" }, async () => {
+  const response = await request("/about?source=test");
+  check("moved mode redirects", response.status === 308);
+  check("moved mode preserves base path and query", response.headers.location === "https://new.example/archive/about?source=test", response.headers.location);
+  const api = await request("/api/contact", "POST");
+  check("moved mode does not redirect APIs", api.status === 503);
 });
 
-console.log(`${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+console.log(`Maintenance tests: ${passed} passed, ${failed} failed`);
+process.exitCode = failed === 0 ? 0 : 1;

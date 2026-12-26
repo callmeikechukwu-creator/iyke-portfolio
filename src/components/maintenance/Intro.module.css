@@ -1,0 +1,7 @@
+.intro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;cursor:pointer}
+.veil{width:100%;height:100%}
+.hole{transform-origin:center;transform-box:fill-box;animation:zoom 1.8s cubic-bezier(.7,0,.2,1) forwards}
+.mark{position:absolute;width:150px;height:150px;animation:mark 1.8s cubic-bezier(.7,0,.2,1) forwards}
+.mark svg{width:100%;height:100%}
+@keyframes zoom{0%,35%{transform:scale(0)}100%{transform:scale(34) rotate(90deg)}}
+@keyframes mark{0%{scale:.3;rotate:-120deg;opacity:0}35%{scale:1;rotate:0deg;opacity:1}100%{scale:9;rotate:90deg;opacity:0}}
