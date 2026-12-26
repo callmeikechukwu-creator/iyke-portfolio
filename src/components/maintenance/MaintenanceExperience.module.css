@@ -82,3 +82,4 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #f8f9fc inset;-webkit-text-
 .shut{flex:none;width:40px;height:40px;padding:0;margin-left:12px;border:0;border-radius:50%;background:#eaf2fd;display:grid;place-items:center;cursor:pointer}.shut svg{width:18px;height:18px}.shut path{stroke:#1d4ea8;stroke-width:1.8;stroke-linecap:round}
 .root .other:not(.on) label{padding-top:0}
 .root input[aria-invalid="true"],.root textarea[aria-invalid="true"]{border-color:#e6a59d!important}
+.root .msg{position:relative;padding-bottom:0;margin-bottom:20px}.root .msg em{position:absolute;right:4px;top:100%;margin-top:4px;padding:0}
